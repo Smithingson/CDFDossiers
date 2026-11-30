@@ -285,7 +285,7 @@ function header(edit) {
       h('div', { class: 'sub' }, 'PERSONNEL DOSSIER')),
     h('div', { class: 'head-right' },
       h('div', { class: 'small-caps' }, 'FILE NO. ', h('span', { class: 'fileno' }, edit ? 'PENDING' : fileNo())),
-      !edit && wing ? h('div', { class: 'stamp', style: `--stamp: ${FIELD.w.colors[data.w]}` }, wing.toUpperCase()) : null));
+      !edit && wing ? h('div', { class: 'stamp', style: `--stamp: ${FIELD.w.colors[data.w]}` }, `${wing} Wing`.toUpperCase()) : null));
 }
 
 function recruitBox(err) {
