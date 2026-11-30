@@ -16,24 +16,24 @@ const STEPS = [
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
     { k: 'd', label: 'Discord Username', type: 'text', max: 40 },
   ] },
-  { n: 2, title: 'APPEARANCE', ins: 'What people notice first. Pick one in each list, then add any notes.', fields: [
+  { n: 2, title: 'APPEARANCE', ins: 'What people notice first. Pick any that fit, then add any notes.', fields: [
     { k: 'lk', label: 'Look', options: ['weathered', 'clean-cut', 'scarred', 'gaunt', 'heavyset', 'patched-together'] },
     { k: 'dm', label: 'Demeanor', options: ['calm', 'blunt', 'warm', 'guarded', 'jittery', 'wry'] },
     { k: 'an', label: 'Additional Notes', type: 'long', max: 300 },
   ] },
-  { n: 3, title: 'PERSONALITY', ins: 'Pick a best and worst trait. Write one habit yourself.', fields: [
+  { n: 3, title: 'PERSONALITY', ins: 'Pick their best and worst traits. Write one habit yourself.', fields: [
     { k: 'bt', label: 'Best Trait', options: ['dependable', 'compassionate', 'resourceful', 'brave', 'patient', 'honest'] },
     { k: 'wt', label: 'Worst Trait', options: ['reckless', 'bitter', 'stubborn', 'secretive', 'cowardly', 'vengeful'] },
     { k: 'hb', label: 'Habit or Quirk', type: 'text', max: 120 },
     { k: 'fr', label: 'What Scares Them Most', options: ['losing another home', 'being forgotten', 'the sky lighting up again', 'becoming what they fight'] },
   ] },
-  { n: 4, title: 'MOTIVES', ins: 'Pick one reason and 1–2 drives. Finish both lines.', fields: [
+  { n: 4, title: 'MOTIVES', ins: 'Pick their reasons and 1–2 drives. Finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea"] },
     { k: 'dr', label: 'What Drives Them (pick 1–2)', type: 'multi', max: 2, options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
     { k: 'wm', label: 'Big Dream', type: 'text', max: 160 },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
   ] },
-  { n: 5, title: 'OUTLOOK', ins: 'How they see the CDF, the wastes and everyone else. Pick one in each list.', fields: [
+  { n: 5, title: 'OUTLOOK', ins: 'How they see the CDF, the wastes and everyone else. Pick any that fit.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends'] },
     { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them"] },
@@ -45,7 +45,7 @@ const STEPS = [
   ] },
 ];
 const FIELDS = STEPS.flatMap(s => s.fields);
-FIELDS.forEach(f => { if (f.options && !f.type) f.type = 'pick'; });
+FIELDS.forEach(f => { if (f.options && !f.type) f.type = f.noOther ? 'pick' : 'multi'; });   // every list but Wing takes several picks
 const FIELD = Object.fromEntries(FIELDS.map(f => [f.k, f]));
 const OTHER_MAX = 80;
 
@@ -98,7 +98,7 @@ function normalize(o) {
   for (const f of FIELDS) {
     const v = o[f.k];
     if (v === undefined) continue;
-    if (f.type === 'multi') { if (Array.isArray(v)) d[f.k] = v.filter(x => okIdx(f, x) || typeof x === 'string').slice(0, f.max); }
+    if (f.type === 'multi') d[f.k] = (Array.isArray(v) ? v : [v]).filter(x => okIdx(f, x) || typeof x === 'string').slice(0, f.max);
     else if (f.type === 'pick') { if (okIdx(f, v) || (typeof v === 'string' && !f.noOther)) d[f.k] = v; }
     else if (f.type === 'crop') { if (Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) d[f.k] = clampCrop(v); }
     else if (typeof v === 'string') d[f.k] = v;
@@ -299,7 +299,7 @@ function recruitBox(err) {
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'NEW RECRUIT? START HERE'),
     h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 6'), '. In each list, ',
-      h('span', { class: 'pk v1' }, 'pick one'), ' or choose ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
+      h('span', { class: 'pk v1' }, 'pick any that fit'), ' or choose ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
       '. When you finish, you get a link to share your dossier.'),
     h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit'),
     h('div', { class: 'load-row' }, inp, h('button', { type: 'button', class: 'btn', onclick: load }, 'LOAD')),
