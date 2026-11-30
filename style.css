@@ -78,7 +78,7 @@ textarea.in { resize: vertical; line-height: 27px; }
 .ooc .hand { flex: 1; font-size: 16px; }
 
 /* Submit + footer */
-.end { width: calc((100% - var(--gap)) / 2); margin-left: auto; }
+.end { width: 100%; }
 .submit { width: 100%; font: 900 22px var(--stencil); letter-spacing: 3px; background: var(--ink); color: var(--card); border: 0; padding: 10px 12px; cursor: pointer; }
 .submit:hover { background: #3a382f; }
 .foot { border-top: 1px solid var(--ink); padding-top: 8px; margin-top: 10px; font-size: 11px; letter-spacing: 2px; color: var(--label); }
@@ -117,7 +117,6 @@ textarea.in { resize: vertical; line-height: 27px; }
   .snake { height: auto; }
   .snake .wide { display: none; }
   .snake .narrow { display: block; }
-  .end { width: 100%; }
   .head-right { align-items: flex-start; }
   .stamp { font-size: 22px; }
 }
