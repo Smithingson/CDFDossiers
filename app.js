@@ -16,10 +16,10 @@ const STEPS = [
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
     { k: 'd', label: 'Discord Username', type: 'text', max: 40 },
   ] },
-  { n: 2, title: 'FIRST IMPRESSION', ins: 'What people notice first. Pick one in each list.', fields: [
+  { n: 2, title: 'APPEARANCE', ins: 'What people notice first. Pick one in each list, then add any notes.', fields: [
     { k: 'lk', label: 'Look', options: ['weathered', 'clean-cut', 'scarred', 'gaunt', 'heavyset', 'patched-together'] },
     { k: 'dm', label: 'Demeanor', options: ['calm', 'blunt', 'warm', 'guarded', 'jittery', 'wry'] },
-    { k: 'ks', label: 'Keepsake', options: ["someone else's dog tags", 'a pre-Flash photograph', 'a dead radio', "a child's toy", 'first-muster armband'] },
+    { k: 'an', label: 'Additional Notes', type: 'long', max: 300 },
   ] },
   { n: 3, title: 'PERSONALITY', ins: 'Pick a best and worst trait. Write one habit yourself.', fields: [
     { k: 'bt', label: 'Best Trait', options: ['dependable', 'compassionate', 'resourceful', 'brave', 'patient', 'honest'] },
@@ -27,18 +27,19 @@ const STEPS = [
     { k: 'hb', label: 'Habit or Quirk', type: 'text', max: 120 },
     { k: 'fr', label: 'What Scares Them Most', options: ['losing another home', 'being forgotten', 'the sky lighting up again', 'becoming what they fight'] },
   ] },
-  { n: 4, title: 'BACKGROUND', ins: 'Where they came from. Add more backstory if you like.', fields: [
-    { k: 'fl', label: 'When the Flash Hit, They Were', options: ['born after it', 'too young to remember', "in a city that's gone now", 'in uniform', 'in a shelter', 'on the road'] },
-    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
-    { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
-    { k: 'sc', label: 'Additional Backstory (optional)', type: 'long', max: 1500 },
-  ] },
-  { n: 5, title: 'MOTIVES & LOYALTY', ins: 'Why they serve and how they see the CDF. Pick from each list and finish both lines.', fields: [
+  { n: 4, title: 'MOTIVES', ins: 'Pick one reason and 1–2 drives. Finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea"] },
     { k: 'dr', label: 'What Drives Them (pick 1–2)', type: 'multi', max: 2, options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
     { k: 'wm', label: 'Big Dream', type: 'text', max: 160 },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
+  ] },
+  { n: 5, title: 'LOYALTY', ins: 'How they really feel about the CDF. Pick one.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends'] },
+  ] },
+  { n: 6, title: 'BACKGROUND', ins: 'Where they came from. Add more backstory if you like.', fields: [
+    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
+    { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
+    { k: 'sc', label: 'Additional Backstory (optional)', type: 'long', max: 1500 },
   ] },
 ];
 const FIELDS = STEPS.flatMap(s => s.fields);
@@ -295,7 +296,7 @@ function recruitBox(err) {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'NEW RECRUIT? START HERE'),
-    h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 5'), '. In each list, ',
+    h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 6'), '. In each list, ',
       h('span', { class: 'pk v1' }, 'pick one'), ' or choose ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
       '. When you finish, you get a link to share your dossier.'),
     h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit'),
@@ -341,9 +342,9 @@ function render(edit, code, err) {
     edit ? recruitBox(err) : shareBox(code),
     stepEl(1, edit),
     arrow('NEXT: STEP 2', 'at-l'),
-    row(2, 3), snake('NEXT: STEP 4'), row(4, 5),
+    row(2, 3), snake('NEXT: STEP 4'), row(4, 5), arrow('NEXT: STEP 6', 'at-r'), stepEl(6, edit),
     edit
-      ? [arrow(null, 'at-r'), h('div', { class: 'end' }, h('button', { type: 'button', class: 'submit', onclick: submit }, 'DONE — GENERATE MY LINK'), h('p', { class: 'note', id: 'err', role: 'alert' }))]
+      ? [arrow(null, 'at-l'), h('div', { class: 'end' }, h('button', { type: 'button', class: 'submit', onclick: submit }, 'DONE — GENERATE MY LINK'), h('p', { class: 'note', id: 'err', role: 'alert' }))]
       : h('div', { class: 'foot' }, 'CDF-1 · PERSONNEL RECORD'));
   $('#app').replaceChildren(h('div', { class: 'sheet' }, page));
 }
