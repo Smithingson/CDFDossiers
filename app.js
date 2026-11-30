@@ -33,8 +33,10 @@ const STEPS = [
     { k: 'wm', label: 'Big Dream', type: 'text', max: 160 },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
   ] },
-  { n: 5, title: 'LOYALTY', ins: 'How they really feel about the CDF. Pick one.', fields: [
+  { n: 5, title: 'OUTLOOK', ins: 'How they see the CDF, the wastes and everyone else. Pick one in each list.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends'] },
+    { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
+    { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them"] },
   ] },
   { n: 6, title: 'BACKGROUND', ins: 'Where they came from. Add more backstory if you like.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
