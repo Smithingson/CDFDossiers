@@ -127,7 +127,7 @@ async function decode(code) {
 }
 function extractCode(s) {
   s = String(s || '').trim();
-  const m = s.match(/#[de]=([A-Za-z0-9_-]+)/);
+  const m = s.match(/[#?&][de]=([A-Za-z0-9_-]+)/);
   if (m) return m[1];
   return /^[A-Za-z0-9_-]{8,}$/.test(s) ? s : null;
 }
@@ -332,8 +332,11 @@ function shorten(link) {
   });
 }
 
+// Shared links go through the Cloudflare Worker so Discord shows the player and character in its preview.
+const SHARE_BASE = 'https://cdf-dossiers.smithingson.workers.dev/?d=';
+
 function shareBox(code) {
-  const link = location.origin + location.pathname + '#d=' + code;
+  const link = SHARE_BASE + code;
   const note = h('p', { class: 'note', role: 'status' });
   const shortOut = h('input', { class: 'code-in', readonly: true, hidden: true, 'aria-label': 'Short link', onfocus: e => e.target.select() });
   const copy = (txt, what, fallback) => navigator.clipboard.writeText(txt).then(
