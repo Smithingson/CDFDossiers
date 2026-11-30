@@ -51,7 +51,7 @@ const STEPS = [
     { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
-    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'drifter', 'raider', 'Coaltowner', 'a soldier in the USCPF', 'a guildsman in the Rangers', 'a follower in the Wrens'], hintWhen: [8, 9, 10], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
+    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'drifter', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [8, 9, 10], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
   ] },
