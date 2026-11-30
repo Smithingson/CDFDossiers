@@ -20,7 +20,8 @@ body { font-family: var(--type); color: var(--ink); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; border-bottom: 4px double var(--ink); padding-bottom: 14px; }
 .small-caps { font-size: 13px; letter-spacing: 3px; white-space: nowrap; }
 .head h1 { margin: 4px 0; font-family: var(--stencil); font-weight: 900; font-size: clamp(34px, 7vw, 56px); letter-spacing: 4px; line-height: 1; }
-.sub { font-size: 18px; letter-spacing: 6px; }
+.sub { font-size: 18px; letter-spacing: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.place { font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
 .brand { display: flex; align-items: center; gap: 18px; }
 .logo { width: 112px; height: 112px; flex-shrink: 0; }
 .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 24px; }
@@ -126,7 +127,8 @@ textarea.in { resize: vertical; line-height: 27px; }
   .head-right { align-items: flex-start; }
   .stamp { font-size: 22px; }
   .logo { width: 72px; height: 72px; }
-  .sub { font-size: 14px; letter-spacing: 4px; }
+  .sub { font-size: 14px; letter-spacing: 4px; gap: 6px 10px; }
+  .place { font-size: 11px; letter-spacing: 1px; }
   .small-caps { font-size: 11px; letter-spacing: 2px; }
   .brand { gap: 12px; }
 }
