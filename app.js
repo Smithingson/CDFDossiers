@@ -27,9 +27,9 @@ const STEPS = [
     { k: 'hb', label: 'Habit or Quirk', type: 'text', max: 120 },
     { k: 'fr', label: 'What Scares Them Most', options: ['losing another home', 'being forgotten', 'the sky lighting up again', 'becoming what they fight'] },
   ] },
-  { n: 4, title: 'MOTIVES', ins: 'Pick their reasons and 1–2 drives. Finish both lines.', fields: [
+  { n: 4, title: 'MOTIVES', ins: 'Pick their reasons and drives. Finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea"] },
-    { k: 'dr', label: 'What Drives Them (pick 1–2)', type: 'multi', max: 2, options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
+    { k: 'dr', label: 'What Drives Them', type: 'multi', options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
     { k: 'wm', label: 'Big Dream', type: 'text', max: 160 },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
   ] },
