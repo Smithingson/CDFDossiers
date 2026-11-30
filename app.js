@@ -337,33 +337,35 @@ function shorten(link) {
 // Shared links go through the Cloudflare Worker so Discord shows the player and character in its preview.
 const SHARE_BASE = 'https://cdf-dossiers.smithingson.workers.dev/?d=';
 
+let freshLink = false;   // true right after the player presses Done; that's when we ask is.gd for a short link
+
+function cachedShort(link) { try { return localStorage.getItem('cdf-short:' + link); } catch { return null; } }
+
 function shareBox(code) {
-  const link = SHARE_BASE + code;
+  const full = SHARE_BASE + code;
+  let link = cachedShort(full) || full;
   const note = h('p', { class: 'note', role: 'status' });
-  const shortOut = h('input', { class: 'code-in', readonly: true, hidden: true, 'aria-label': 'Short link', onfocus: e => e.target.select() });
-  const copy = (txt, what, fallback) => navigator.clipboard.writeText(txt).then(
+  const linkOut = h('input', { class: 'code-in', readonly: true, value: link, 'aria-label': 'Dossier link', onfocus: e => e.target.select() });
+  const copy = (txt, what) => navigator.clipboard.writeText(txt).then(
     () => { note.textContent = `${what} copied.`; },
-    () => { note.textContent = `Couldn't copy. ${fallback || 'Copy it from the address bar instead.'}`; });
-  const copyShort = async () => {
+    () => { note.textContent = "Couldn't copy. Copy it from the box above instead."; });
+  if (freshLink && link === full) {
+    freshLink = false;
     note.textContent = 'Making a short link…';
-    try {
-      const url = await shorten(link);
-      shortOut.value = url; shortOut.hidden = false;
-      await copy(url, 'Short link', 'Copy it from the box below.');
-    } catch {
-      note.textContent = "Couldn't make a short link right now. Use Copy Link instead.";
-    }
-  };
+    shorten(full).then(
+      url => { link = url; linkOut.value = url; note.textContent = 'Short link ready. Press Copy Link to share it.'; },
+      () => { note.textContent = "Couldn't make a short link right now, so Copy Link gives the full link."; });
+  }
+  freshLink = false;
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'SHARE THIS DOSSIER'),
-    h('p', {}, 'Anyone with the link can read it. Use the short link for Discord. To change your dossier, press Edit, then share the new link it gives you.'),
+    h('p', {}, 'Anyone with the link can read it. To change your dossier, press Edit, then share the new link it gives you.'),
+    linkOut,
     h('div', { class: 'btns' },
-      h('button', { type: 'button', class: 'btn', onclick: copyShort }, 'COPY SHORT LINK'),
-      h('button', { type: 'button', class: 'btn ghost', onclick: () => copy(link, 'Link') }, 'COPY LINK'),
+      h('button', { type: 'button', class: 'btn', onclick: () => copy(link, 'Link') }, 'COPY LINK'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => copy(code, 'Code') }, 'COPY CODE'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => { location.hash = 'e=' + code; } }, 'EDIT'),
       h('a', { class: 'btn ghost', href: location.pathname }, 'NEW')),
-    shortOut,
     note);
 }
 
@@ -386,6 +388,7 @@ async function submit() {
     return;
   }
   try {
+    freshLink = true;
     location.hash = 'd=' + await encode(data);
     window.scrollTo(0, 0);
   } catch {
