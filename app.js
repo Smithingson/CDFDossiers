@@ -282,10 +282,12 @@ const snake = label => h('div', { class: 'snake', 'aria-hidden': 'true' },
 function header(edit) {
   const wing = FIELD.w.options[data.w];
   return h('header', { class: 'head' },
-    h('div', {},
-      h('div', { class: 'small-caps' }, 'FORM CDF-1 · CONFIDENTIAL'),
-      h('h1', {}, 'CIVIL DEFENSE FRONT'),
-      h('div', { class: 'sub' }, 'PERSONNEL DOSSIER')),
+    h('div', { class: 'brand' },
+      h('img', { class: 'logo', src: 'logo.png', alt: 'Civil Defense Front emblem' }),
+      h('div', {},
+        h('div', { class: 'small-caps' }, 'FORM CDF-1 · CONFIDENTIAL'),
+        h('h1', {}, 'CIVIL DEFENSE FRONT'),
+        h('div', { class: 'sub' }, 'PERSONNEL DOSSIER'))),
     h('div', { class: 'head-right' },
       h('div', { class: 'small-caps' }, 'FILE NO. ', h('span', { class: 'fileno' }, edit ? 'PENDING' : fileNo())),
       !edit && wing ? h('div', { class: 'stamp', style: `--stamp: ${FIELD.w.colors[data.w]}` }, `${wing} Wing`.toUpperCase()) : null));
