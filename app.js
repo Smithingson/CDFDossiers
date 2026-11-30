@@ -325,10 +325,17 @@ function shareBox(code) {
     note);
 }
 
+let warned = null;   // the missing-field list the player was last warned about
 async function submit() {
   const missing = FIELDS.filter(f => f.req && (f.options ? typeof data[f.k] !== 'number' : !(data[f.k] || '').trim())).map(f => f.label);
   const err = $('#err');
-  if (missing.length) { err.textContent = 'Still needed: ' + missing.join(', ') + '.'; return; }
+  if (missing.length && warned !== missing.join('|')) {   // warn once; a second press makes the link anyway
+    warned = missing.join('|');
+    const many = missing.length > 1;
+    err.textContent = `Heads up: ${missing.join(', ')} ${many ? 'are' : 'is'} empty. Fill ${many ? 'them' : 'it'} in, or press the button again to make your link anyway.`;
+    $('.submit').textContent = 'MAKE MY LINK ANYWAY';
+    return;
+  }
   try {
     location.hash = 'd=' + await encode(data);
     window.scrollTo(0, 0);
@@ -339,6 +346,7 @@ async function submit() {
 
 /* ---------- render + routing ---------- */
 function render(edit, code, err) {
+  warned = null;
   document.title = !edit && data.n ? `${data.n} — CDF Dossier` : 'CDF Personnel Dossier';
   const row = (a, b) => h('div', { class: 'row' }, stepEl(a, edit), arrow(`STEP ${b}`, 'side'), stepEl(b, edit));
   const page = h('div', { class: 'page' },
