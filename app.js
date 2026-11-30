@@ -353,20 +353,54 @@ function recruitBox(err) {
     note);
 }
 
+// Short links come from the free is.gd shortener (JSONP, so it works from a static page).
+// Each browser remembers the short link it got for a dossier, so is.gd isn't asked twice.
+function shorten(link) {
+  const key = 'cdf-short:' + link;
+  try { const hit = localStorage.getItem(key); if (hit) return Promise.resolve(hit); } catch { /* storage blocked */ }
+  return new Promise((resolve, reject) => {
+    const cb = 'isgd_' + Math.random().toString(36).slice(2);
+    const tag = document.createElement('script');
+    const done = () => { delete window[cb]; tag.remove(); clearTimeout(timer); };
+    const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 10000);
+    window[cb] = r => {
+      done();
+      if (r && r.shorturl) { try { localStorage.setItem(key, r.shorturl); } catch { /* storage blocked */ } resolve(r.shorturl); }
+      else reject(new Error((r && r.errormessage) || 'no short link'));
+    };
+    tag.onerror = () => { done(); reject(new Error('network')); };
+    tag.src = `https://is.gd/create.php?format=json&callback=${cb}&url=${encodeURIComponent(link)}`;
+    document.head.append(tag);
+  });
+}
+
 function shareBox(code) {
   const link = location.origin + location.pathname + '#d=' + code;
   const note = h('p', { class: 'note', role: 'status' });
-  const copy = (txt, what) => navigator.clipboard.writeText(txt).then(
+  const shortOut = h('input', { class: 'code-in', readonly: true, hidden: true, 'aria-label': 'Short link', onfocus: e => e.target.select() });
+  const copy = (txt, what, fallback) => navigator.clipboard.writeText(txt).then(
     () => { note.textContent = `${what} copied.`; },
-    () => { note.textContent = `Couldn't copy. Copy it from the address bar instead.`; });
+    () => { note.textContent = `Couldn't copy. ${fallback || 'Copy it from the address bar instead.'}`; });
+  const copyShort = async () => {
+    note.textContent = 'Making a short link…';
+    try {
+      const url = await shorten(link);
+      shortOut.value = url; shortOut.hidden = false;
+      await copy(url, 'Short link', 'Copy it from the box below.');
+    } catch {
+      note.textContent = "Couldn't make a short link right now. Use Copy Link instead.";
+    }
+  };
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'SHARE THIS DOSSIER'),
-    h('p', {}, 'Anyone with the link can read it. To change it, press Edit, then share the new link it gives you.'),
+    h('p', {}, 'Anyone with the link can read it. Use the short link for Discord. To change your dossier, press Edit, then share the new link it gives you.'),
     h('div', { class: 'btns' },
-      h('button', { type: 'button', class: 'btn', onclick: () => copy(link, 'Link') }, 'COPY LINK'),
+      h('button', { type: 'button', class: 'btn', onclick: copyShort }, 'COPY SHORT LINK'),
+      h('button', { type: 'button', class: 'btn ghost', onclick: () => copy(link, 'Link') }, 'COPY LINK'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => copy(code, 'Code') }, 'COPY CODE'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => { location.hash = 'e=' + code; } }, 'EDIT'),
       h('a', { class: 'btn ghost', href: location.pathname }, 'NEW')),
+    shortOut,
     note);
 }
 
