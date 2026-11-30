@@ -38,10 +38,10 @@ const STEPS = [
     { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them"] },
   ] },
-  { n: 6, title: 'BACKGROUND', ins: 'Where they came from. Add more backstory if you like.', fields: [
+  { n: 6, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
-    { k: 'sc', label: 'Additional Backstory (optional)', type: 'long', max: 1500 },
+    { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
   ] },
 ];
 const FIELDS = STEPS.flatMap(s => s.fields);
@@ -177,12 +177,15 @@ function pickEl(f, edit) {
 function textEl(f, edit, extraClass, onInput) {
   const v = typeof data[f.k] === 'string' ? data[f.k] : '';
   const id = `f-${f.k}`;
-  const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); };
+  const count = edit && f.min ? h('p', { class: 'count', role: 'status' }) : null;
+  const tally = () => { const n = (data[f.k] || '').trim().length; count.textContent = n >= f.min ? `${n} / ${f.max} characters ✓` : `${n} / ${f.min} characters minimum`; count.classList.toggle('short', n < f.min); };
+  const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); if (count) tally(); };
+  if (count) tally();
   let body;
-  if (edit && f.type === 'long') body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: 4, oninput: set }, v);
+  if (edit && f.type === 'long') body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: f.min ? 7 : 4, oninput: set }, v);
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.type === 'url' ? 'https://i.imgur.com/…' : null, required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
-  return h('div', { class: 'field' }, edit ? h('label', { class: 'lbl', for: id }, f.label + (f.req ? ' *' : '')) : h('div', { class: 'lbl' }, f.label), body);
+  return h('div', { class: 'field' }, edit ? h('label', { class: 'lbl', for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: 'lbl' }, f.label), body, count);
 }
 
 function fieldEl(f, edit) {
@@ -329,6 +332,13 @@ let warned = null;   // the missing-field list the player was last warned about
 async function submit() {
   const missing = FIELDS.filter(f => f.req && (f.options ? typeof data[f.k] !== 'number' : !(data[f.k] || '').trim())).map(f => f.label);
   const err = $('#err');
+  const short = FIELDS.find(f => f.min && (data[f.k] || '').trim().length < f.min);
+  if (short) {
+    const n = (data[short.k] || '').trim().length;
+    err.textContent = `Your ${short.label.toLowerCase()} needs at least a paragraph (${short.min} characters). You have ${n}.`;
+    $(`#f-${short.k}`).focus();
+    return;
+  }
   if (missing.length && warned !== missing.join('|')) {   // warn once; a second press makes the link anyway
     warned = missing.join('|');
     const many = missing.length > 1;
