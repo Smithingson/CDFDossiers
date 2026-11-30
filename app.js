@@ -15,12 +15,12 @@ const STEPS = [
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
     { k: 'd', label: 'Discord Username', type: 'text', max: 40 },
   ] },
-  { n: 2, title: 'FIRST IMPRESSION', ins: 'What people notice first. Circle one in each list.', fields: [
+  { n: 2, title: 'FIRST IMPRESSION', ins: 'What people notice first. Pick one in each list.', fields: [
     { k: 'lk', label: 'Look', options: ['weathered', 'clean-cut', 'scarred', 'gaunt', 'heavyset', 'patched-together'] },
     { k: 'dm', label: 'Demeanor', options: ['calm', 'blunt', 'warm', 'guarded', 'jittery', 'wry'] },
     { k: 'ks', label: 'Keepsake', options: ["someone else's dog tags", 'a pre-Flash photograph', 'a dead radio', "a child's toy", 'first-muster armband'] },
   ] },
-  { n: 3, title: 'PERSONALITY', ins: 'Circle a best and worst trait. Write one habit yourself.', fields: [
+  { n: 3, title: 'PERSONALITY', ins: 'Pick a best and worst trait. Write one habit yourself.', fields: [
     { k: 'bt', label: 'Best Trait', options: ['dependable', 'compassionate', 'resourceful', 'brave', 'patient', 'honest'] },
     { k: 'wt', label: 'Worst Trait', options: ['reckless', 'bitter', 'stubborn', 'secretive', 'cowardly', 'vengeful'] },
     { k: 'hb', label: 'Habit or Quirk', type: 'text', max: 120 },
@@ -32,13 +32,13 @@ const STEPS = [
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'The Story Behind One Scar', type: 'long', max: 400 },
   ] },
-  { n: 5, title: 'MOTIVES', ins: 'Circle one reason and 1–2 drives. Finish both lines.', fields: [
+  { n: 5, title: 'MOTIVES', ins: 'Pick one reason and 1–2 drives. Finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea"] },
     { k: 'dr', label: 'What Drives Them (pick 1–2)', type: 'multi', max: 2, options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
     { k: 'wm', label: 'What They Want Most', type: 'text', max: 160 },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
   ] },
-  { n: 6, title: 'LOYALTY', ins: 'How they really feel about the CDF. Circle one.', fields: [
+  { n: 6, title: 'LOYALTY', ins: 'How they really feel about the CDF. Pick one.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends'] },
   ] },
   { n: 7, title: 'CONNECTIONS', ins: 'Optional. Name other CDF characters you know.', fields: [
@@ -157,14 +157,14 @@ function pickEl(f, edit) {
   f.options.forEach((o, i) => {
     const on = chosen.includes(i);
     opts.append(edit
-      ? h('button', { type: 'button', class: on ? 'opt pk' : 'opt', 'aria-pressed': String(on), onclick: () => { toggle(i); refresh(); } }, o)
-      : h('span', { class: on ? 'pk' : null }, o));
+      ? h('button', { type: 'button', class: `opt v${i % 3}${on ? ' pk' : ''}`, 'aria-pressed': String(on), onclick: () => { toggle(i); refresh(); } }, o)
+      : h('span', { class: on ? `pk v${i % 3}` : null }, o));
   });
   if (!f.noOther) {
     const txt = otherOn ? 'other:' : 'other: ____';
     opts.append(edit
-      ? h('button', { type: 'button', class: otherOn ? 'opt pk' : 'opt', 'aria-pressed': String(otherOn), onclick: () => { toggle(''); refresh(!otherOn); } }, txt)
-      : h('span', { class: otherOn ? 'pk' : null }, txt));
+      ? h('button', { type: 'button', class: `opt v${f.options.length % 3}${otherOn ? ' pk' : ''}`, 'aria-pressed': String(otherOn), onclick: () => { toggle(''); refresh(!otherOn); } }, txt)
+      : h('span', { class: otherOn ? `pk v${f.options.length % 3}` : null }, txt));
   }
   wrap.append(h('div', { class: 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : '')), opts);
   if (otherOn) {
@@ -262,7 +262,7 @@ function recruitBox(err) {
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'NEW RECRUIT? START HERE'),
     h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 7'), '. In each list, ',
-      h('span', { class: 'pk' }, 'circle one'), ' or pick ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
+      h('span', { class: 'pk v1' }, 'pick one'), ' or choose ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
       '. When you finish, you get a link to share your dossier.'),
     h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit'),
     h('div', { class: 'load-row' }, inp, h('button', { type: 'button', class: 'btn', onclick: load }, 'LOAD')),
