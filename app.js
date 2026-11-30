@@ -315,9 +315,7 @@ function recruitBox(err) {
 
 // Short links come from the free is.gd shortener (JSONP, so it works from a static page).
 // Each browser remembers the short link it got for a dossier, so is.gd isn't asked twice.
-function shorten(link) {
-  const key = 'cdf-short:' + link;
-  try { const hit = localStorage.getItem(key); if (hit) return Promise.resolve(hit); } catch { /* storage blocked */ }
+function isgd(link, custom) {
   return new Promise((resolve, reject) => {
     const cb = 'isgd_' + Math.random().toString(36).slice(2);
     const tag = document.createElement('script');
@@ -325,13 +323,32 @@ function shorten(link) {
     const timer = setTimeout(() => { done(); reject(new Error('timeout')); }, 10000);
     window[cb] = r => {
       done();
-      if (r && r.shorturl) { try { localStorage.setItem(key, r.shorturl); } catch { /* storage blocked */ } resolve(r.shorturl); }
-      else reject(new Error((r && r.errormessage) || 'no short link'));
+      if (r && r.shorturl) return resolve(r.shorturl);
+      const err = new Error((r && r.errormessage) || 'no short link');
+      err.code = r && r.errorcode;
+      reject(err);
     };
     tag.onerror = () => { done(); reject(new Error('network')); };
-    tag.src = `https://is.gd/create.php?format=json&callback=${cb}&url=${encodeURIComponent(link)}`;
+    tag.src = `https://is.gd/create.php?format=json&callback=${cb}&url=${encodeURIComponent(link)}` + (custom ? `&shorturl=${custom}` : '');
     document.head.append(tag);
   });
+}
+
+// Named after the character, e.g. is.gd/CDF_RuthCalder. If that name is taken (an older
+// version of the dossier, or a namesake), try _2 to _5, then settle for a random link.
+async function shorten(link, name) {
+  const key = 'cdf-short:' + link;
+  try { const hit = localStorage.getItem(key); if (hit) return hit; } catch { /* storage blocked */ }
+  const slug = String(name || '').normalize('NFKD').replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean)
+    .map(w => w[0].toUpperCase() + w.slice(1)).join('').slice(0, 23);   // 'CDF_' + 23 + '_5' fits is.gd's 30
+  let url = null;
+  for (let i = 1; slug && i <= 5 && !url; i++) {
+    try { url = await isgd(link, `CDF_${slug}${i > 1 ? '_' + i : ''}`); }
+    catch (e) { if (e.code !== 2) throw e; }   // 2 = that name is taken or not allowed
+  }
+  if (!url) url = await isgd(link);
+  try { localStorage.setItem(key, url); } catch { /* storage blocked */ }
+  return url;
 }
 
 // Shared links go through the Cloudflare Worker so Discord shows the player and character in its preview.
@@ -352,7 +369,7 @@ function shareBox(code) {
   if (freshLink && link === full) {
     freshLink = false;
     note.textContent = 'Making a short link…';
-    shorten(full).then(
+    shorten(full, data.n).then(
       url => { link = url; linkOut.value = url; note.textContent = 'Short link ready. Press Copy Link to share it.'; },
       () => { note.textContent = "Couldn't make a short link right now, so Copy Link gives the full link."; });
   }
