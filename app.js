@@ -7,7 +7,7 @@
    would change what existing dossier links show.
 ---------------------------------------------------------------- */
 const STEPS = [
-  { n: 1, title: 'IDENTITY', ins: "Who's playing, and who they are. Photo optional.", fields: [
+  { n: 1, title: 'IDENTITY', ins: "Tell us who's playing and who your character is. Add a photo if you have one.", fields: [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
     { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
@@ -20,37 +20,37 @@ const STEPS = [
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
     { k: 'd', label: 'Discord Username', type: 'text', max: 40 },
   ] },
-  { n: 2, title: 'APPEARANCE', ins: 'What people notice first. Pick any that fit, then add any notes.', fields: [
+  { n: 2, title: 'APPEARANCE', ins: 'Think about what people notice when they first meet your character. Pick any that fit, then add anything else in the notes.', fields: [
     { k: 'lk', label: 'Look', options: ['weathered', 'clean-cut', 'scarred', 'gaunt', 'heavyset', 'patched-together'] },
     { k: 'dm', label: 'Demeanor', options: ['calm', 'blunt', 'warm', 'guarded', 'jittery', 'wry'] },
     { k: 'mk', label: 'Distinguishing Marks', options: ['burn scars', 'tattoos', 'missing fingers', 'radiation spots', 'prosthetic', 'glasses'] },
     { k: 'vc', label: 'Voice', options: ['quiet', 'gravelly', 'fast talker', 'thick accent', 'stutters', 'rarely speaks'] },
     { k: 'an', label: 'Additional Notes', type: 'long', max: 300 },
   ] },
-  { n: 3, title: 'PERSONALITY', ins: 'Pick their traits, habits and fears, then add any notes.', fields: [
+  { n: 3, title: 'PERSONALITY', ins: 'Think about how your character acts day to day. Pick their best and worst traits, habits and fears, then add anything else in the notes.', fields: [
     { k: 'bt', label: 'Best Trait', options: ['dependable', 'compassionate', 'resourceful', 'brave', 'patient', 'honest'] },
     { k: 'wt', label: 'Worst Trait', options: ['reckless', 'bitter', 'stubborn', 'secretive', 'cowardly', 'vengeful'] },
     { k: 'hb', label: 'Habit or Quirk', options: ['never sits with their back to a door', 'always fidgeting', 'hums while working', 'stands too close', 'talks to themselves', 'keeps everything they find'] },
     { k: 'fr', label: 'What Scares Them Most', options: ['losing another home', 'being forgotten', 'the sky lighting up again', 'becoming what they fight', "Liberty's Legion coming back", 'the CDF becoming the overlords it overthrew'] },
     { k: 'pn', label: 'Additional Notes', type: 'long', max: 300 },
   ] },
-  { n: 4, title: 'MOTIVES', ins: 'Pick their reasons and drives. Finish both lines.', fields: [
+  { n: 4, title: 'MOTIVES', ins: 'Think about why your character signed up and what keeps them going. Pick any that fit, then finish both lines in your own words.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea", 'priority water and food rations', "to keep Liberty's Legion from ever coming back"] },
     { k: 'dr', label: 'What Drives Them', type: 'multi', options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
     { k: 'wm', label: 'Big Dream', type: 'text', max: 160, box: true },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160, box: true },
   ] },
-  { n: 5, title: 'OUTLOOK', ins: 'How they see the CDF, the wastes and everyone else. Pick any that fit.', fields: [
+  { n: 5, title: 'OUTLOOK', ins: 'Think about how your character sees the CDF, the wasteland and everyone else in it. Pick any that fit.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends', 'worried it could become what it overthrew'] },
     { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", 'wary of what other groups really want', "won't give power-hungry groups an inch"] },
   ] },
-  { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Write a few sentences for each.', fields: [
+  { n: 6, title: 'SITUATIONALS', ins: 'Think about how your character would act in these situations. Write a few sentences for each of them.', fields: [
     { k: 's9', prompt: true, type: 'long', max: 500, label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
     { k: 's10', prompt: true, type: 'long', max: 500, label: "You're outside the walls with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
     { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
-  { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
+  { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'drifter', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [8, 9, 10], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
