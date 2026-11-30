@@ -24,13 +24,16 @@ const STEPS = [
   { n: 2, title: 'APPEARANCE', ins: 'What people notice first. Pick any that fit, then add any notes.', fields: [
     { k: 'lk', label: 'Look', options: ['weathered', 'clean-cut', 'scarred', 'gaunt', 'heavyset', 'patched-together'] },
     { k: 'dm', label: 'Demeanor', options: ['calm', 'blunt', 'warm', 'guarded', 'jittery', 'wry'] },
+    { k: 'mk', label: 'Distinguishing Marks', options: ['burn scars', 'tattoos', 'missing fingers', 'radiation spots', 'prosthetic', 'glasses'] },
+    { k: 'vc', label: 'Voice', options: ['quiet', 'gravelly', 'fast talker', 'thick accent', 'stutters', 'rarely speaks'] },
     { k: 'an', label: 'Additional Notes', type: 'long', max: 300 },
   ] },
-  { n: 3, title: 'PERSONALITY', ins: 'Pick their best and worst traits. Write one habit yourself.', fields: [
+  { n: 3, title: 'PERSONALITY', ins: 'Pick their traits, habits and fears, then add any notes.', fields: [
     { k: 'bt', label: 'Best Trait', options: ['dependable', 'compassionate', 'resourceful', 'brave', 'patient', 'honest'] },
     { k: 'wt', label: 'Worst Trait', options: ['reckless', 'bitter', 'stubborn', 'secretive', 'cowardly', 'vengeful'] },
-    { k: 'hb', label: 'Habit or Quirk', type: 'text', max: 120 },
+    { k: 'hb', label: 'Habit or Quirk', options: ['never sits with their back to a door', 'always fidgeting', 'hums while working', 'stands too close', 'talks to themselves', 'keeps everything they find'] },
     { k: 'fr', label: 'What Scares Them Most', options: ['losing another home', 'being forgotten', 'the sky lighting up again', 'becoming what they fight', "Liberty's Legion coming back", 'the CDF becoming the overlords it overthrew'] },
+    { k: 'pn', label: 'Additional Notes', type: 'long', max: 300 },
   ] },
   { n: 4, title: 'MOTIVES', ins: 'Pick their reasons and drives. Finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea", 'priority water and food rations', "to keep Liberty's Legion from ever coming back"] },
