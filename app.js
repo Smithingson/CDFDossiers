@@ -27,11 +27,11 @@ const STEPS = [
     { k: 'hb', label: 'Habit or Quirk', type: 'text', max: 120 },
     { k: 'fr', label: 'What Scares Them Most', options: ['losing another home', 'being forgotten', 'the sky lighting up again', 'becoming what they fight'] },
   ] },
-  { n: 4, title: 'BACKGROUND', ins: "Where they came from. Then tell one scar's story.", fields: [
+  { n: 4, title: 'BACKGROUND', ins: 'Where they came from. Add more backstory if you like.', fields: [
     { k: 'fl', label: 'When the Flash Hit, They Were', options: ['born after it', 'too young to remember', "in a city that's gone now", 'in uniform', 'in a shelter', 'on the road'] },
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
-    { k: 'sc', label: 'The Story Behind One Scar', type: 'long', max: 400 },
+    { k: 'sc', label: 'Additional Backstory (optional)', type: 'long', max: 400 },
   ] },
   { n: 5, title: 'MOTIVES & LOYALTY', ins: 'Why they serve and how they see the CDF. Pick from each list and finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea"] },
