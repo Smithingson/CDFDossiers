@@ -37,8 +37,8 @@ const STEPS = [
   { n: 4, title: 'MOTIVES', ins: 'Pick their reasons and drives. Finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea", 'priority water and food rations', "to keep Liberty's Legion from ever coming back"] },
     { k: 'dr', label: 'What Drives Them', type: 'multi', options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
-    { k: 'wm', label: 'Big Dream', type: 'text', max: 160 },
-    { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
+    { k: 'wm', label: 'Big Dream', type: 'text', max: 160, box: true },
+    { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160, box: true },
   ] },
   { n: 5, title: 'OUTLOOK', ins: 'How they see the CDF, the wastes and everyone else. Pick any that fit.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends', 'worried it could become what it overthrew'] },
@@ -197,7 +197,7 @@ function textEl(f, edit, extraClass, onInput) {
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
-  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count,
+  return h('div', { class: f.type === 'long' || f.box ? 'field boxed' : 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count,
     edit && f.hint ? h('p', { class: 'hint' }, f.hint) : null);
 }
 
