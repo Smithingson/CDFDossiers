@@ -38,7 +38,10 @@ const STEPS = [
     { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them"] },
   ] },
-  { n: 6, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
+  { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Pick any that fit, or write your own.', fields: [
+    { k: 's1', prompt: true, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?", options: ['let them go and say nothing', 'pay the merchant for it yourself', 'make them return it, then point them to CDF food aid', 'hand them over to the merchant', 'report it and let command decide'] },
+  ] },
+  { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
@@ -160,12 +163,12 @@ function pickEl(f, edit) {
       : h('span', { class: on ? `pk v${i % 3}` : null, style: hl }, o));
   });
   if (!f.noOther) {
-    const txt = otherOn ? 'other:' : 'other: ____';
+    const txt = otherOn ? 'custom:' : 'custom: ____';
     opts.append(edit
       ? h('button', { type: 'button', class: `opt v${f.options.length % 3}${otherOn ? ' pk' : ''}`, 'aria-pressed': String(otherOn), onclick: () => { toggle(''); refresh(!otherOn); } }, txt)
       : h('span', { class: otherOn ? `pk v${f.options.length % 3}` : null }, txt));
   }
-  wrap.append(h('div', { class: 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : '')), opts);
+  wrap.append(h('div', { class: f.prompt ? 'lbl prompt' : 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : '')), opts);
   if (otherOn) {
     wrap.append(edit
       ? h('input', { class: 'hand in', type: 'text', maxlength: OTHER_MAX, value: custom, placeholder: 'write your own', 'aria-label': `${f.label}: write your own`, oninput: e => setCustom(e.target.value) })
@@ -303,8 +306,8 @@ function recruitBox(err) {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'NEW RECRUIT? START HERE'),
-    h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 6'), '. In each list, ',
-      h('span', { class: 'pk v1' }, 'pick any that fit'), ' or choose ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
+    h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 7'), '. In each list, ',
+      h('span', { class: 'pk v1' }, 'pick any that fit'), ' or choose ', h('b', {}, 'custom'), ' and ', h('span', { class: 'hand' }, 'write your own'),
       '. When you finish, you get a link to share your dossier.'),
     h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit'),
     h('div', { class: 'load-row' }, inp, h('button', { type: 'button', class: 'btn', onclick: load }, 'LOAD')),
@@ -364,7 +367,7 @@ function render(edit, code, err) {
     edit ? recruitBox(err) : shareBox(code),
     stepEl(1, edit),
     arrow('NEXT: STEP 2', 'at-l'),
-    row(2, 3), snake('NEXT: STEP 4'), row(4, 5), arrow('NEXT: STEP 6', 'at-r'), stepEl(6, edit),
+    row(2, 3), snake('NEXT: STEP 4'), row(4, 5), arrow('NEXT: STEP 6', 'at-r'), stepEl(6, edit), arrow('NEXT: STEP 7', 'at-l'), stepEl(7, edit),
     edit
       ? [arrow(null, 'at-l'), h('div', { class: 'end' }, h('button', { type: 'button', class: 'submit', onclick: submit }, 'DONE — GENERATE MY LINK'), h('p', { class: 'note', id: 'err', role: 'alert' }))]
       : h('div', { class: 'foot' }, 'CDF-1 · PERSONNEL RECORD'));

@@ -40,6 +40,7 @@ body { font-family: var(--type); color: var(--ink); }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn:hover { background: #3a382f; color: var(--card); }
 .note { font-size: 12px; min-height: 1em; color: var(--red); }
+.lbl.prompt { text-transform: none; letter-spacing: 0; font-size: 15px; line-height: 1.6; color: var(--ink); margin: 12px 0 8px; }
 .count { margin: 4px 0 0; font-size: 12px; color: var(--muted); text-align: right; }
 .count.short { color: var(--red); }
 
