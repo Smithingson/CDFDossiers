@@ -33,18 +33,12 @@ const STEPS = [
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'The Story Behind One Scar', type: 'long', max: 400 },
   ] },
-  { n: 5, title: 'MOTIVES', ins: 'Pick one reason and 1–2 drives. Finish both lines.', fields: [
+  { n: 5, title: 'MOTIVES & LOYALTY', ins: 'Why they serve and how they see the CDF. Pick from each list and finish both lines.', fields: [
     { k: 'wj', label: 'Why They Joined the CDF', options: ['to protect people', 'food and a rifle', 'revenge', 'they believe in rebuilding', 'nowhere else to go', "someone else's idea"] },
     { k: 'dr', label: 'What Drives Them (pick 1–2)', type: 'multi', max: 2, options: ['Duty', 'Redemption', 'Vengeance', 'Belonging', 'Ambition', 'Survival'] },
-    { k: 'wm', label: 'What They Want Most', type: 'text', max: 160 },
+    { k: 'wm', label: 'Big Dream', type: 'text', max: 160 },
     { k: 'ln', label: "A Line They Won't Cross", type: 'text', max: 160 },
-  ] },
-  { n: 6, title: 'LOYALTY', ins: 'How they really feel about the CDF. Pick one.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends'] },
-  ] },
-  { n: 7, title: 'CONNECTIONS', ins: 'Optional. Name other CDF characters you know.', fields: [
-    { k: 'c1', type: 'conn', before: '', after: ' and I go back to before the CDF.', q: 'What happened between you?' },
-    { k: 'c2', type: 'conn', before: 'I owe ', after: ' my life.', q: 'How?' },
   ] },
 ];
 const FIELDS = STEPS.flatMap(s => s.fields);
@@ -89,7 +83,6 @@ function clean(d) {
     const v = d[f.k];
     if (v === undefined) continue;
     if (f.type === 'multi') { const a = v.map(x => typeof x === 'string' ? x.trim() : x).filter(x => x !== ''); if (a.length) o[f.k] = a; }
-    else if (f.type === 'conn') { const a = v.map(x => (x || '').trim()); if (a[0] || a[2]) o[f.k] = a; }
     else if (f.type === 'crop') { if (d.ph && v.join() !== CROP0.join()) o[f.k] = v.map(n => Math.round(n * 10) / 10); }
     else if (typeof v === 'number') o[f.k] = v;
     else if (v.trim()) o[f.k] = v.trim();
@@ -104,7 +97,6 @@ function normalize(o) {
     if (v === undefined) continue;
     if (f.type === 'multi') { if (Array.isArray(v)) d[f.k] = v.filter(x => okIdx(f, x) || typeof x === 'string').slice(0, f.max); }
     else if (f.type === 'pick') { if (okIdx(f, v) || (typeof v === 'string' && !f.noOther)) d[f.k] = v; }
-    else if (f.type === 'conn') { if (Array.isArray(v)) d[f.k] = [0, 1, 2].map(i => typeof v[i] === 'string' ? v[i] : ''); }
     else if (f.type === 'crop') { if (Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) d[f.k] = clampCrop(v); }
     else if (typeof v === 'string') d[f.k] = v;
   }
@@ -190,25 +182,7 @@ function textEl(f, edit, extraClass, onInput) {
   return h('div', { class: 'field' }, edit ? h('label', { class: 'lbl', for: id }, f.label + (f.req ? ' *' : '')) : h('div', { class: 'lbl' }, f.label), body);
 }
 
-function connEl(f, edit) {
-  const [n, l, t] = Array.isArray(data[f.k]) ? data[f.k] : ['', '', ''];
-  if (edit) {
-    const upd = (i, v) => { const a = data[f.k] || ['', '', '']; a[i] = v; data[f.k] = a; };
-    return h('div', { class: 'field conn' },
-      h('div', { class: 'ty' }, f.before,
-        h('input', { class: 'hand in inline', maxlength: 60, value: n, placeholder: 'character name', 'aria-label': 'Character name', oninput: e => upd(0, e.target.value) }),
-        f.after),
-      h('input', { class: 'hand in', maxlength: 160, value: t, placeholder: f.q, 'aria-label': f.q, oninput: e => upd(2, e.target.value) }),
-      h('input', { class: 'hand in small', type: 'url', maxlength: 300, value: l, placeholder: 'link to their dossier (optional)', 'aria-label': 'Link to their dossier (optional)', oninput: e => upd(1, e.target.value) }));
-  }
-  if (!n && !t) return null;
-  const href = safeUrl(l);
-  const name = href ? h('a', { class: 'hand', href }, n || 'unnamed') : h('span', { class: 'hand' }, n || '____');
-  return h('div', { class: 'field conn' }, h('div', { class: 'ty' }, f.before, name, f.after), t ? h('div', { class: 'hand' }, t) : null);
-}
-
 function fieldEl(f, edit) {
-  if (f.type === 'conn') return connEl(f, edit);
   if (f.options) return pickEl(f, edit);
   return textEl(f, edit);
 }
@@ -294,9 +268,7 @@ function stepEl(n, edit) {
     h('h2', { class: 'tab', id: `s${n}` }, `STEP ${n} — ${s.title}`),
     edit ? h('p', { class: 'ins' }, '▸ ' + s.ins) : null);
   const kids = n === 1 ? identity(edit) : s.fields.map(f => fieldEl(f, edit));
-  const shown = kids.filter(Boolean);
-  sec.append(...shown);
-  if (n === 7 && !edit && !shown.length) sec.append(h('p', { class: 'empty' }, 'No connections on file.'));
+  sec.append(...kids.filter(Boolean));
   return sec;
 }
 const arrow = (label, pos) => h('div', { class: `arr ${pos || ''}`, 'aria-hidden': 'true' }, label ? h('span', {}, label) : null);
@@ -323,7 +295,7 @@ function recruitBox(err) {
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
   return h('div', { class: 'box' },
     h('h2', { class: 'box-title' }, 'NEW RECRUIT? START HERE'),
-    h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 7'), '. In each list, ',
+    h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 5'), '. In each list, ',
       h('span', { class: 'pk v1' }, 'pick one'), ' or choose ', h('b', {}, 'other'), ' and ', h('span', { class: 'hand' }, 'write your own'),
       '. When you finish, you get a link to share your dossier.'),
     h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit'),
@@ -369,7 +341,7 @@ function render(edit, code, err) {
     edit ? recruitBox(err) : shareBox(code),
     stepEl(1, edit),
     arrow('NEXT: STEP 2', 'at-l'),
-    row(2, 3), snake('NEXT: STEP 4'), row(4, 5), snake('NEXT: STEP 6'), row(6, 7),
+    row(2, 3), snake('NEXT: STEP 4'), row(4, 5),
     edit
       ? [arrow(null, 'at-r'), h('div', { class: 'end' }, h('button', { type: 'button', class: 'submit', onclick: submit }, 'DONE — GENERATE MY LINK'), h('p', { class: 'note', id: 'err', role: 'alert' }))]
       : h('div', { class: 'foot' }, 'CDF-1 · PERSONNEL RECORD'));
