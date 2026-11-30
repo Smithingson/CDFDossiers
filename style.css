@@ -154,7 +154,7 @@ textarea.in { resize: vertical; line-height: 27px; }
 .dob-row { display: flex; align-items: baseline; gap: 16px; }
 .dob-row .hand { flex: 0 1 220px; }
 .age { font: 900 20px var(--stencil); letter-spacing: 2px; color: var(--ink); white-space: nowrap; }
-.game-date { margin: 4px 0 0; font-size: 11px; color: var(--label); }
+.game-date, .hint { margin: 4px 0 0; font-size: 11px; color: var(--label); }
 .build { margin-top: 14px; border: 1px dashed var(--muted); padding: 8px 12px 10px; }
 .build-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
 .build-grid .lbl { margin-top: 6px; }

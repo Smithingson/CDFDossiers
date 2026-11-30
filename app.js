@@ -16,7 +16,7 @@ const STEPS = [
     { k: 'ht', label: 'Height', type: 'text', max: 8, ph: `5'10"` },
     { k: 'wd', label: 'Width', type: 'text', max: 8, ph: `3'8"` },
     { k: 'dp', label: 'Depth', type: 'text', max: 8, ph: `0'11"` },
-    { k: 'ph', label: 'Photo link (optional)', type: 'url', max: 300 },
+    { k: 'ph', label: 'Photo link (optional)', type: 'url', max: 300, hint: 'Photos always show as a square, trimmed to the centre.' },
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
     { k: 'd', label: 'Discord Username', type: 'text', max: 40 },
   ] },
@@ -196,7 +196,8 @@ function textEl(f, edit, extraClass, onInput) {
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
-  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count);
+  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count,
+    edit && f.hint ? h('p', { class: 'hint' }, f.hint) : null);
 }
 
 function fieldEl(f, edit) {
