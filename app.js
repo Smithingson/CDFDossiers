@@ -197,7 +197,8 @@ function textEl(f, edit, extraClass, onInput) {
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
-  return h('div', { class: f.type === 'long' || f.box ? 'field boxed' : 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count,
+  const answer = f.type === 'long' || f.box ? h('div', { class: 'answer-box' }, body, count) : [body, count];   // written answers sit in a dashed box
+  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), answer,
     edit && f.hint ? h('p', { class: 'hint' }, f.hint) : null);
 }
 
