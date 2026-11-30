@@ -44,9 +44,9 @@ const STEPS = [
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", 'wary of what other groups really want', "won't give power-hungry groups an inch"] },
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Write a few sentences for each.', fields: [
-    { k: 's1', prompt: true, type: 'long', max: 500, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?" },
-    { k: 's7', prompt: true, type: 'long', max: 500, label: "Two Coaltown residents are roughing up a Wastelander at the gate, accusing them of theft. There's no proof, and a crowd is gathering. What do you do?" },
-    { k: 's8', prompt: true, type: 'long', max: 500, label: "An outsider arrives at the walls asking to speak with the town's leaders. Townsfolk in the crowd start throwing stones. You're the nearest CDF member. How do you handle it?" },
+    { k: 's9', prompt: true, type: 'long', max: 500, label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Internal Inspector starts asking questions. What do you do?" },
+    { k: 's10', prompt: true, type: 'long', max: 500, label: "You're outside the walls with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
+    { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider', "a Coaltown local under Liberty's Legion", 'a rail hand on the old corridors'] },
