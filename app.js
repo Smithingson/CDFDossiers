@@ -47,6 +47,7 @@ const STEPS = [
     { k: 's1', prompt: true, type: 'long', max: 500, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?" },
     { k: 's2', prompt: true, type: 'long', max: 500, label: "On a supply run, your squad finds a wounded stranger by the road. They aren't CDF and won't say where they're from, and your water and medical supplies are already tight. What do you do?" },
     { k: 's3', prompt: true, type: 'long', max: 500, label: "A superior orders you to take a family's water barrels to supply the militia before a raid. The family will struggle without them. How do you respond?" },
+    { k: 's4', prompt: true, type: 'long', max: 500, label: "You're escorting a Field Wing trade cart to an outlying camp. Halfway there, a Rangers Guild patrol offers to see you the rest of the way, for a cut of the goods. The road ahead is known raider territory, and the CDF works alongside the Rangers without depending on them. What do you do?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
