@@ -21,7 +21,7 @@ body { font-family: var(--type); color: var(--ink); }
 .small-caps { font-size: 13px; letter-spacing: 3px; white-space: nowrap; }
 .head h1 { margin: 4px 0; font-family: var(--stencil); font-weight: 900; font-size: clamp(34px, 7vw, 56px); letter-spacing: 4px; line-height: 1; }
 .sub { font-size: 18px; letter-spacing: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-.place { font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
+.place { --hl: var(--ink); font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
 .brand { display: flex; align-items: center; gap: 18px; }
 .logo { width: 112px; height: 112px; flex-shrink: 0; }
 .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 24px; }
