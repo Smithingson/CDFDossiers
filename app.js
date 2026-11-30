@@ -4,8 +4,7 @@
    SHEET CONTENT
    To add a new option, add it to the END of its list. Codes store
    each choice by its position, so reordering or removing options
-   would change what existing dossier links show. To drop an option,
-   list its position in `retired` instead of deleting it.
+   would change what existing dossier links show.
 ---------------------------------------------------------------- */
 const STEPS = [
   { n: 1, title: 'IDENTITY', ins: "Tell us who's playing and who your character is. Add a photo if you have one.", fields: [
@@ -52,7 +51,7 @@ const STEPS = [
     { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
-    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'drifter', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], retired: [5], hintWhen: [8, 9, 10], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
+    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [7, 8, 9], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
   ] },
@@ -164,7 +163,6 @@ function pickEl(f, edit) {
 
   const opts = h('div', { class: 'opts', role: edit ? 'group' : null, 'aria-labelledby': `l-${f.k}` });
   f.options.forEach((o, i) => {
-    if (f.retired && f.retired.includes(i)) return;   // dropped option: kept only so later positions don't shift
     const on = chosen.includes(i);
     const hl = f.colors ? `--hl: ${f.colors[i]}` : null;
     opts.append(edit
