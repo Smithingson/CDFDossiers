@@ -257,10 +257,12 @@ function identity(edit) {
     timer = setTimeout(() => { const n = photoEl(); photo.replaceWith(n); photo = n; }, 400);
   };
   return [
-    h('div', { class: 'idrow' }, photo, h('div', {}, textEl(FIELD.n, edit, 'big'), pickEl(FIELD.w, edit), textEl(FIELD.p, edit), dobEl(edit))),
+    h('div', { class: 'idrow' }, photo,
+      h('div', { class: 'id-main' }, textEl(FIELD.n, edit, 'big'), pickEl(FIELD.w, edit), textEl(FIELD.p, edit), dobEl(edit)),
+      h('div', { class: 'id-side' },
+        buildEl(edit),
+        h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)))),
     edit ? textEl(FIELD.ph, edit, null, photoChanged) : null,
-    buildEl(edit),
-    h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)),
   ];
 }
 
