@@ -166,7 +166,7 @@ function pickEl(f, edit) {
       ? h('button', { type: 'button', class: otherOn ? 'opt pk' : 'opt', 'aria-pressed': String(otherOn), onclick: () => { toggle(''); refresh(!otherOn); } }, txt)
       : h('span', { class: otherOn ? 'pk' : null }, txt));
   }
-  wrap.append(h('div', { class: 'lbl', id: `l-${f.k}` }, f.label), opts);
+  wrap.append(h('div', { class: 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : '')), opts);
   if (otherOn) {
     wrap.append(edit
       ? h('input', { class: 'hand in', type: 'text', maxlength: OTHER_MAX, value: custom, placeholder: 'write your own', 'aria-label': `${f.label}: write your own`, oninput: e => setCustom(e.target.value) })
@@ -226,9 +226,9 @@ function identity(edit) {
 }
 
 /* ---------- page pieces ---------- */
-function stepEl(n, edit, grow) {
+function stepEl(n, edit) {
   const s = STEPS[n - 1];
-  const sec = h('section', { class: 'sec' + (grow ? ' grow' : ''), 'aria-labelledby': `s${n}` },
+  const sec = h('section', { class: 'sec', 'aria-labelledby': `s${n}` },
     h('h2', { class: 'tab', id: `s${n}` }, `STEP ${n} — ${s.title}`),
     edit ? h('p', { class: 'ins' }, '▸ ' + s.ins) : null);
   const kids = n === 1 ? identity(edit) : s.fields.map(f => fieldEl(f, edit));
@@ -237,18 +237,21 @@ function stepEl(n, edit, grow) {
   if (n === 7 && !edit && !shown.length) sec.append(h('p', { class: 'empty' }, 'No connections on file.'));
   return sec;
 }
-const arrow = label => h('div', { class: 'arr', 'aria-hidden': 'true' }, label ? h('span', {}, label) : null);
-const gutter = label => h('div', { class: 'gut', 'aria-hidden': 'true' },
-  h('div', { class: 'w' }, h('i', { class: 'b' }), h('i', { class: 'v' }), h('i', { class: 't' }), h('i', { class: 'hd' }), h('span', { class: 'lab' }, label)),
-  h('div', { class: 'n' }, arrow(label)));
+const arrow = (label, pos) => h('div', { class: `arr ${pos || ''}`, 'aria-hidden': 'true' }, label ? h('span', {}, label) : null);
+const snake = label => h('div', { class: 'snake', 'aria-hidden': 'true' },
+  h('div', { class: 'wide' }, h('i', { class: 's1' }), h('i', { class: 's2' }), h('i', { class: 's3' }), h('i', { class: 's4' }), h('span', {}, label)),
+  arrow(label, 'narrow'));
 
 function header(edit) {
   const wing = FIELD.w.options[data.w];
   return h('header', { class: 'head' },
-    h('div', { class: 'small-caps' }, 'FORM CDF-1 · CONFIDENTIAL'),
-    h('h1', {}, 'CIVIL DEFENSE', h('br'), 'FRONT'),
-    h('div', { class: 'sub' }, 'PERSONNEL DOSSIER'),
-    h('div', { class: 'head-row' }, h('div', { class: 'small-caps' }, 'FILE NO. ', h('span', { class: 'fileno' }, edit ? 'PENDING' : fileNo())), !edit && wing ? h('div', { class: 'stamp' }, wing.toUpperCase()) : null));
+    h('div', {},
+      h('div', { class: 'small-caps' }, 'FORM CDF-1 · CONFIDENTIAL'),
+      h('h1', {}, 'CIVIL DEFENSE FRONT'),
+      h('div', { class: 'sub' }, 'PERSONNEL DOSSIER')),
+    h('div', { class: 'head-right' },
+      h('div', { class: 'small-caps' }, 'FILE NO. ', h('span', { class: 'fileno' }, edit ? 'PENDING' : fileNo())),
+      !edit && wing ? h('div', { class: 'stamp' }, wing.toUpperCase()) : null));
 }
 
 function recruitBox(err) {
@@ -298,18 +301,17 @@ async function submit() {
 /* ---------- render + routing ---------- */
 function render(edit, code, err) {
   document.title = !edit && data.n ? `${data.n} — CDF Dossier` : 'CDF Personnel Dossier';
-  const cols = h('div', { class: 'cols' },
-    h('div', { class: 'col col1' }, header(edit), edit ? recruitBox(err) : shareBox(code), stepEl(1, edit, true)),
-    gutter('TO STEP 2'),
-    h('div', { class: 'col' }, stepEl(2, edit), arrow('STEP 3'), stepEl(3, edit, true)),
-    gutter('TO STEP 4'),
-    h('div', { class: 'col' }, stepEl(4, edit), arrow('STEP 5'), stepEl(5, edit, true)),
-    gutter('TO STEP 6'),
-    h('div', { class: 'col' }, stepEl(6, edit), arrow('STEP 7'), stepEl(7, edit, true),
-      edit
-        ? [arrow(), h('button', { type: 'button', class: 'submit', onclick: submit }, 'DONE — GENERATE MY LINK'), h('p', { class: 'note', id: 'err', role: 'alert' })]
-        : h('div', { class: 'foot' }, 'CDF-1 · PERSONNEL RECORD')));
-  $('#app').replaceChildren(h('div', { class: 'sheet' }, cols));
+  const row = (a, b) => h('div', { class: 'row' }, stepEl(a, edit), arrow(`STEP ${b}`, 'side'), stepEl(b, edit));
+  const page = h('div', { class: 'page' },
+    header(edit),
+    edit ? recruitBox(err) : shareBox(code),
+    stepEl(1, edit),
+    arrow('NEXT: STEP 2', 'at-l'),
+    row(2, 3), snake('NEXT: STEP 4'), row(4, 5), snake('NEXT: STEP 6'), row(6, 7),
+    edit
+      ? [arrow(null, 'at-r'), h('div', { class: 'end' }, h('button', { type: 'button', class: 'submit', onclick: submit }, 'DONE — GENERATE MY LINK'), h('p', { class: 'note', id: 'err', role: 'alert' }))]
+      : h('div', { class: 'foot' }, 'CDF-1 · PERSONNEL RECORD'));
+  $('#app').replaceChildren(h('div', { class: 'sheet' }, page));
 }
 
 async function route() {
