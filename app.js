@@ -38,8 +38,10 @@ const STEPS = [
     { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them"] },
   ] },
-  { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Pick any that fit, or write your own.', fields: [
-    { k: 's1', prompt: true, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?", options: ['let them go and say nothing', 'pay the merchant for it yourself', 'make them return it, then point them to CDF food aid', 'hand them over to the merchant', 'report it and let command decide'] },
+  { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Write a few sentences for each.', fields: [
+    { k: 's1', prompt: true, type: 'long', max: 500, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?" },
+    { k: 's2', prompt: true, type: 'long', max: 500, label: "On a supply run, your squad finds a wounded stranger by the road. They aren't CDF and won't say where they're from, and your water and medical supplies are already tight. What do you do?" },
+    { k: 's3', prompt: true, type: 'long', max: 500, label: "A superior orders you to take a family's water barrels to supply the militia before a raid. The family will struggle without them. How do you respond?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider'] },
@@ -188,7 +190,8 @@ function textEl(f, edit, extraClass, onInput) {
   if (edit && f.type === 'long') body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: f.min ? 7 : 4, oninput: set }, v);
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.type === 'url' ? 'https://i.imgur.com/…' : null, required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
-  return h('div', { class: 'field' }, edit ? h('label', { class: 'lbl', for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: 'lbl' }, f.label), body, count);
+  const lbl = f.prompt ? 'lbl prompt' : 'lbl';
+  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count);
 }
 
 function fieldEl(f, edit) {
