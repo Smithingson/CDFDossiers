@@ -9,7 +9,7 @@
 const STEPS = [
   { n: 1, title: 'IDENTITY', ins: "Who's playing, and who they are. Photo optional.", fields: [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
-    { k: 'w', label: 'Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
+    { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
     { k: 'ph', label: 'Photo link (optional)', type: 'url', max: 300 },
     { k: 'pc', type: 'crop' },
