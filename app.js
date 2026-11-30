@@ -9,7 +9,7 @@
 const STEPS = [
   { n: 1, title: 'IDENTITY', ins: "Who's playing, and who they are. Photo optional.", fields: [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
-    { k: 'w', label: 'Wing', options: ['Field', 'Engineering', 'Research'], noOther: true, req: true },
+    { k: 'w', label: 'Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
     { k: 'ph', label: 'Photo link (optional)', type: 'url', max: 300 },
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
@@ -156,9 +156,10 @@ function pickEl(f, edit) {
   const opts = h('div', { class: 'opts', role: edit ? 'group' : null, 'aria-labelledby': `l-${f.k}` });
   f.options.forEach((o, i) => {
     const on = chosen.includes(i);
+    const hl = f.colors ? `--hl: ${f.colors[i]}` : null;
     opts.append(edit
-      ? h('button', { type: 'button', class: `opt v${i % 3}${on ? ' pk' : ''}`, 'aria-pressed': String(on), onclick: () => { toggle(i); refresh(); } }, o)
-      : h('span', { class: on ? `pk v${i % 3}` : null }, o));
+      ? h('button', { type: 'button', class: `opt v${i % 3}${on ? ' pk' : ''}`, style: hl, 'aria-pressed': String(on), onclick: () => { toggle(i); refresh(); } }, o)
+      : h('span', { class: on ? `pk v${i % 3}` : null, style: hl }, o));
   });
   if (!f.noOther) {
     const txt = otherOn ? 'other:' : 'other: ____';
