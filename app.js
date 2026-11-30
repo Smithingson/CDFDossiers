@@ -45,8 +45,8 @@ const STEPS = [
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Write a few sentences for each.', fields: [
     { k: 's1', prompt: true, type: 'long', max: 500, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?" },
-    { k: 's5', prompt: true, type: 'long', max: 500, label: "A USCPF patrol is roughing up a Wastelander at Coaltown's gate, accusing them of theft. The USCPF guards the town, and the Triple Council needs both factions getting along. What do you do?" },
-    { k: 's6', prompt: true, type: 'long', max: 500, label: "A Wren envoy arrives at the walls asking to speak with the Chiefs about a share of power in Coaltown. Townsfolk in the crowd start throwing stones. You're the nearest CDF member. How do you handle it?" },
+    { k: 's7', prompt: true, type: 'long', max: 500, label: "Two Coaltown residents are roughing up a Wastelander at the gate, accusing them of theft. There's no proof, and a crowd is gathering. What do you do?" },
+    { k: 's8', prompt: true, type: 'long', max: 500, label: "An outsider arrives at the walls asking to speak with the town's leaders. Townsfolk in the crowd start throwing stones. You're the nearest CDF member. How do you handle it?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'settlement guard', 'medic', 'mechanic', 'drifter', 'raider', "a Coaltown local under Liberty's Legion", 'a rail hand on the old corridors'] },
