@@ -51,7 +51,7 @@ const STEPS = [
     { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Where they came from. Then write their backstory: at least a paragraph.', fields: [
-    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'drifter', 'raider', 'Coaltowner'] },
+    { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'drifter', 'raider', 'Coaltowner', 'a soldier in the USCPF', 'a guildsman in the Rangers', 'a follower in the Wrens'], hintWhen: [8, 9, 10], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
     { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
   ] },
@@ -176,6 +176,7 @@ function pickEl(f, edit) {
       : h('span', { class: otherOn ? `pk v${f.options.length % 3}` : null }, txt));
   }
   wrap.append(h('div', { class: f.prompt ? 'lbl prompt' : 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : '')), opts);
+  if (edit && f.hint && (!f.hintWhen || chosen.some(x => f.hintWhen.includes(x)))) wrap.append(h('p', { class: 'hint' }, f.hint));
   if (otherOn) {
     wrap.append(edit
       ? h('input', { class: 'hand in', type: 'text', maxlength: OTHER_MAX, value: custom, placeholder: 'write your own', 'aria-label': `${f.label}: write your own`, oninput: e => setCustom(e.target.value) })
