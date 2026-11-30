@@ -11,6 +11,11 @@ const STEPS = [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
     { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
+    { k: 'dob', label: 'Date of Birth', type: 'date' },
+    { k: 'hd', label: 'Head', type: 'text', max: 8, ph: `1'3"` },
+    { k: 'ht', label: 'Height', type: 'text', max: 8, ph: `5'10"` },
+    { k: 'wd', label: 'Width', type: 'text', max: 8, ph: `3'8"` },
+    { k: 'dp', label: 'Depth', type: 'text', max: 8, ph: `0'11"` },
     { k: 'ph', label: 'Photo link (optional)', type: 'url', max: 300 },
     { k: 'pc', type: 'crop' },
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
@@ -188,7 +193,7 @@ function textEl(f, edit, extraClass, onInput) {
   if (count) tally();
   let body;
   if (edit && f.type === 'long') body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: f.min ? 7 : 4, oninput: set }, v);
-  else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.type === 'url' ? 'https://i.imgur.com/…' : null, required: f.req, oninput: set });
+  else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
   return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), body, count);
@@ -259,6 +264,36 @@ function photoEl(edit) {
   return col;
 }
 
+// The game is set in 2067; the in-game date is today's month and day in that year.
+const GAME_YEAR = 2067;
+const pad = n => String(n).padStart(2, '0');
+const gameDate = () => { const t = new Date(); return new Date(GAME_YEAR, t.getMonth(), t.getDate()); };
+const usDate = d => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function parseDob(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+function ageOn(dob, on) {
+  let a = on.getFullYear() - dob.getFullYear();
+  if (on.getMonth() < dob.getMonth() || (on.getMonth() === dob.getMonth() && on.getDate() < dob.getDate())) a--;
+  return a;
+}
+function dobEl(edit) {
+  const age = h('span', { class: 'age' });
+  const showAge = () => { const d = parseDob(data.dob); age.textContent = d && ageOn(d, gameDate()) >= 0 ? `Age ${ageOn(d, gameDate())}` : ''; };
+  showAge();
+  const d = parseDob(data.dob);
+  const body = edit
+    ? h('input', { class: 'hand in', id: 'f-dob', type: 'date', value: data.dob || '', max: isoDate(gameDate()), oninput: e => { data.dob = e.target.value; showAge(); } })
+    : h('div', { class: 'hand' }, d ? usDate(d) : '\u00a0');
+  return h('div', { class: 'field' },
+    edit ? h('label', { class: 'lbl', for: 'f-dob' }, 'Date of Birth') : h('div', { class: 'lbl' }, 'Date of Birth'),
+    h('div', { class: 'dob-row' }, body, age),
+    edit ? h('p', { class: 'game-date' }, `In-game date: ${usDate(gameDate())}`) : null);
+}
+const BUILD = ['hd', 'ht', 'wd', 'dp'];
+const buildEl = edit => h('div', { class: 'build' },
+  h('div', { class: 'ooc-title' }, edit ? 'BUILD (copy from the character creator)' : 'BUILD'),
+  h('div', { class: 'build-grid' }, BUILD.map(k => textEl(FIELD[k], edit))));
+
 function identity(edit) {
   let photo = photoEl(edit);
   let timer;
@@ -267,8 +302,9 @@ function identity(edit) {
     timer = setTimeout(() => { delete data.pc; const n = photoEl(true); photo.replaceWith(n); photo = n; }, 400);
   };
   return [
-    h('div', { class: 'idrow' }, photo, h('div', {}, textEl(FIELD.n, edit, 'big'), pickEl(FIELD.w, edit), textEl(FIELD.p, edit))),
+    h('div', { class: 'idrow' }, photo, h('div', {}, textEl(FIELD.n, edit, 'big'), pickEl(FIELD.w, edit), textEl(FIELD.p, edit), dobEl(edit))),
     edit ? textEl(FIELD.ph, edit, null, photoChanged) : null,
+    buildEl(edit),
     h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)),
   ];
 }

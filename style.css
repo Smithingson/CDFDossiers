@@ -142,6 +142,17 @@ textarea.in { resize: vertical; line-height: 27px; }
   .ooc .hand { width: 100%; }
 }
 
+/* Date of birth + build */
+.dob-row { display: flex; align-items: baseline; gap: 16px; }
+.dob-row .hand { flex: 0 1 220px; }
+.age { font: 900 20px var(--stencil); letter-spacing: 2px; color: var(--ink); white-space: nowrap; }
+.game-date { margin: 4px 0 0; font-size: 11px; color: var(--label); }
+.build { margin-top: 14px; border: 1px dashed var(--muted); padding: 8px 12px 10px; }
+.build-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; }
+.build-grid .lbl { margin-top: 6px; }
+.build-grid .hand { font-size: 20px; }
+@media (max-width: 480px) { .build-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* Photo framing (crop) */
 .photo-col { width: 170px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
 .photo-in { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
