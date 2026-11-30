@@ -48,9 +48,9 @@ body { font-family: var(--type); color: var(--ink); }
 .pk, .opt { position: relative; isolation: isolate; padding: 1px 10px; margin: 0 -6px; }
 .pk { color: #fff; }
 .pk::before, .opt:hover::before { content: ''; position: absolute; inset: -2px -3px; z-index: -1; background: var(--cdf);
-  -webkit-mask: url(stroke-0.svg) center / 100% 100% no-repeat; mask: url(stroke-0.svg) center / 100% 100% no-repeat; }
-.v1::before { -webkit-mask-image: url(stroke-1.svg); mask-image: url(stroke-1.svg); }
-.v2::before { -webkit-mask-image: url(stroke-2.svg); mask-image: url(stroke-2.svg); }
+  -webkit-mask: url(brush-0.png) center / 100% 100% no-repeat; mask: url(brush-0.png) center / 100% 100% no-repeat; }
+.v1::before { -webkit-mask-image: url(brush-1.png); mask-image: url(brush-1.png); }
+.v2::before { -webkit-mask-image: url(brush-2.png); mask-image: url(brush-2.png); }
 .opt { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .opt:hover:not(.pk)::before { opacity: .18; }
 .opt.pk { color: #fff; }
