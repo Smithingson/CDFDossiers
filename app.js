@@ -12,6 +12,7 @@ const STEPS = [
     { k: 'w', label: 'Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
     { k: 'ph', label: 'Photo link (optional)', type: 'url', max: 300 },
+    { k: 'pc', type: 'crop' },
     { k: 'u', label: 'Player Username', type: 'text', max: 40, req: true },
     { k: 'd', label: 'Discord Username', type: 'text', max: 40 },
   ] },
@@ -89,6 +90,7 @@ function clean(d) {
     if (v === undefined) continue;
     if (f.type === 'multi') { const a = v.map(x => typeof x === 'string' ? x.trim() : x).filter(x => x !== ''); if (a.length) o[f.k] = a; }
     else if (f.type === 'conn') { const a = v.map(x => (x || '').trim()); if (a[0] || a[2]) o[f.k] = a; }
+    else if (f.type === 'crop') { if (d.ph && v.join() !== CROP0.join()) o[f.k] = v.map(n => Math.round(n * 10) / 10); }
     else if (typeof v === 'number') o[f.k] = v;
     else if (v.trim()) o[f.k] = v.trim();
   }
@@ -103,6 +105,7 @@ function normalize(o) {
     if (f.type === 'multi') { if (Array.isArray(v)) d[f.k] = v.filter(x => okIdx(f, x) || typeof x === 'string').slice(0, f.max); }
     else if (f.type === 'pick') { if (okIdx(f, v) || (typeof v === 'string' && !f.noOther)) d[f.k] = v; }
     else if (f.type === 'conn') { if (Array.isArray(v)) d[f.k] = [0, 1, 2].map(i => typeof v[i] === 'string' ? v[i] : ''); }
+    else if (f.type === 'crop') { if (Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) d[f.k] = clampCrop(v); }
     else if (typeof v === 'string') d[f.k] = v;
   }
   return d;
@@ -176,10 +179,10 @@ function pickEl(f, edit) {
   return wrap;
 }
 
-function textEl(f, edit, extraClass) {
+function textEl(f, edit, extraClass, onInput) {
   const v = typeof data[f.k] === 'string' ? data[f.k] : '';
   const id = `f-${f.k}`;
-  const set = e => { data[f.k] = e.target.value; };
+  const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); };
   let body;
   if (edit && f.type === 'long') body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: 4, oninput: set }, v);
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.type === 'url' ? 'https://i.imgur.com/…' : null, required: f.req, oninput: set });
@@ -212,16 +215,74 @@ function fieldEl(f, edit) {
 
 /* ---------- step 1 layout ---------- */
 const CLIP = '<svg width="20" height="50" viewBox="0 0 22 56" fill="none" stroke="#5c5747" stroke-width="2.5"><path d="M7 20 V8 a4 4 0 0 1 8 0 V44 a6 6 0 0 1 -12 0 V14"/></svg>';
-function identity(edit) {
+const CROP0 = [50, 50, 1];
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const clampCrop = ([x, y, z]) => [clamp(x, 0, 100), clamp(y, 0, 100), clamp(z, 1, 4)];
+const cropOf = () => Array.isArray(data.pc) ? data.pc : CROP0;
+function applyCrop(img) {
+  const [x, y, z] = cropOf();
+  img.style.objectPosition = img.style.transformOrigin = `${x}% ${y}%`;
+  img.style.transform = `scale(${z})`;
+}
+
+function photoEl(edit) {
   const noPhoto = () => h('div', { class: 'nophoto' }, 'NO PHOTO', h('br'), 'ON FILE');
-  const url = !edit && safeUrl(data.ph);
   const clip = h('div', { class: 'clip', 'aria-hidden': 'true' }); clip.innerHTML = CLIP;
-  const img = url ? h('img', { src: url, alt: `Photo of ${data.n || 'the character'}`, referrerpolicy: 'no-referrer' }) : null;
-  if (img) img.addEventListener('error', () => img.replaceWith(noPhoto()));
-  const photo = h('div', { class: 'photo' }, clip, img || noPhoto());
+  const inner = h('div', { class: 'photo-in' });
+  const frame = h('div', { class: 'photo' }, clip, inner);
+  const col = h('div', { class: 'photo-col' }, frame);
+  const url = safeUrl(data.ph);
+  if (!url) { inner.append(noPhoto()); return col; }
+
+  const img = h('img', { src: url, alt: `Photo of ${data.n || 'the character'}`, referrerpolicy: 'no-referrer', draggable: 'false' });
+  applyCrop(img);
+  inner.append(img);
+  if (!edit) { img.addEventListener('error', () => img.replaceWith(noPhoto())); return col; }
+
+  // Edit mode: drag (or arrow keys) to move, slider to zoom.
+  const set = (x, y, z) => { data.pc = clampCrop([x, y, z]); applyCrop(img); zoom.value = data.pc[2]; };
+  const zoom = h('input', { type: 'range', min: 1, max: 4, step: 0.1, value: cropOf()[2], id: 'crop-zoom', oninput: e => { const [x, y] = cropOf(); set(x, y, +e.target.value); } });
+  const controls = h('div', { class: 'crop', hidden: true },
+    h('p', { class: 'crop-hint' }, 'Drag the photo to frame it.'),
+    h('label', { class: 'lbl', for: 'crop-zoom' }, 'Zoom'), zoom,
+    h('button', { type: 'button', class: 'btn ghost small', onclick: () => set(...CROP0) }, 'RESET'));
+  col.append(controls);
+  img.addEventListener('load', () => { controls.hidden = false; });
+  img.addEventListener('error', () => { img.replaceWith(noPhoto()); controls.hidden = true; });
+
+  frame.classList.add('cropping');
+  frame.tabIndex = 0;
+  frame.setAttribute('aria-label', 'Photo framing. Drag, or use the arrow keys, to move the photo.');
+  let drag = null;
+  frame.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, c: cropOf() }; frame.setPointerCapture(e.pointerId); });
+  frame.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const [x0, y0, z] = drag.c;
+    set(x0 - (e.clientX - drag.x) / frame.clientWidth * 100 / z, y0 - (e.clientY - drag.y) / frame.clientHeight * 100 / z, z);
+  });
+  const stop = () => { drag = null; };
+  frame.addEventListener('pointerup', stop);
+  frame.addEventListener('pointercancel', stop);
+  frame.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [2, 0], ArrowRight: [-2, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const [x, y, z] = cropOf();
+    set(x + d[0], y + d[1], z);
+  });
+  return col;
+}
+
+function identity(edit) {
+  let photo = photoEl(edit);
+  let timer;
+  const photoChanged = () => {   // new link = new photo: reset its framing
+    clearTimeout(timer);
+    timer = setTimeout(() => { delete data.pc; const n = photoEl(true); photo.replaceWith(n); photo = n; }, 400);
+  };
   return [
     h('div', { class: 'idrow' }, photo, h('div', {}, textEl(FIELD.n, edit, 'big'), pickEl(FIELD.w, edit), textEl(FIELD.p, edit))),
-    edit ? textEl(FIELD.ph, edit) : null,
+    edit ? textEl(FIELD.ph, edit, null, photoChanged) : null,
     h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)),
   ];
 }
