@@ -41,7 +41,7 @@ const STEPS = [
   { n: 5, title: 'OUTLOOK', ins: 'How they see the CDF, the wastes and everyone else. Pick any that fit.', fields: [
     { k: 'ly', label: 'How They See the CDF', options: ['true believer', 'loyal to their squad, not command', 'has doubts', 'here for the people, not the cause', 'using it for their own ends', 'worried it could become what it overthrew'] },
     { k: 'ws', label: 'How They See the Wasteland', options: ['a graveyard of the old world', 'a place to rebuild', 'something to survive, nothing more', 'home, the only one they know', 'a resource waiting to be claimed', 'a punishment we earned'] },
-    { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", "wary of the USCPF's real reasons for being here", "won't give the Wrens an inch"] },
+    { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", 'wary of what other groups really want', "won't give power-hungry groups an inch"] },
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'How would they handle it? Write a few sentences for each.', fields: [
     { k: 's1', prompt: true, type: 'long', max: 500, label: "You witness someone steal a cut of meat from a merchant when he's not looking. When you stop and question them, they say they're trying to feed their family. How do you proceed?" },
