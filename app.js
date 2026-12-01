@@ -11,8 +11,8 @@ const STEPS = [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
     { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
-    { k: 'rk', label: 'Rank', options: ['[LR1] Volunteer', '[LR2] Pioneer', '[LR3] Veteran', '[SR] Functionary', '[MR] Inspector', '[HR] Superintendent', '[CR] Chief'], noOther: true },
-    { k: 'rl', label: 'Role', options: ['Pathfinder', 'Courier', 'Trader', 'Quartermaster', 'Diplomat', 'Machinist', 'Automechanic', 'Drone Pilot', 'Architect', 'Sapper', 'Bulldozer', 'Medic', 'Surgeon', 'Chemhead'] },
+    { k: 'rk', label: 'Rank', type: 'select', options: ['[LR1] Volunteer', '[LR2] Pioneer', '[LR3] Veteran', '[SR] Functionary', '[MR] Inspector', '[HR] Superintendent', '[CR] Chief'], noOther: true },
+    { k: 'rl', label: 'Role', type: 'select', options: ['Pathfinder', 'Courier', 'Trader', 'Quartermaster', 'Diplomat', 'Machinist', 'Automechanic', 'Drone Pilot', 'Architect', 'Sapper', 'Bulldozer', 'Medic', 'Surgeon', 'Chemhead'] },
     { k: 'dob', label: 'Date of Birth', type: 'date' },
     { k: 'hd', label: 'Head', type: 'text', max: 8, ph: `1'3"` },
     { k: 'ht', label: 'Height', type: 'text', max: 8, ph: `5'10"` },
@@ -112,7 +112,7 @@ function normalize(o) {
     const v = o[f.k];
     if (v === undefined) continue;
     if (f.type === 'multi') d[f.k] = (Array.isArray(v) ? v : [v]).filter(x => okIdx(f, x) || typeof x === 'string').slice(0, f.max);
-    else if (f.type === 'pick') { if (okIdx(f, v) || (typeof v === 'string' && !f.noOther)) d[f.k] = v; }
+    else if (f.type === 'pick' || f.type === 'select') { if (okIdx(f, v) || (typeof v === 'string' && !f.noOther)) d[f.k] = v; }
     else if (typeof v === 'string') d[f.k] = v;
   }
   return d;
@@ -184,6 +184,30 @@ function pickEl(f, edit) {
       ? h('input', { class: 'hand in', type: 'text', maxlength: OTHER_MAX, value: custom, placeholder: 'write your own', 'aria-label': `${f.label}: write your own`, oninput: e => setCustom(e.target.value) })
       : h('div', { class: 'hand' }, custom || ' '));
   }
+  return wrap;
+}
+
+// Dropdown: one choice (stored by position, like the pick lists), with "Custom..." for a write-in.
+function selectEl(f, edit) {
+  const v = data[f.k];
+  const id = `f-${f.k}`;
+  const custom = typeof v === 'string';
+  if (!edit) return h('div', { class: 'field' }, h('div', { class: 'lbl' }, f.label), h('div', { class: 'hand' }, (custom ? v : f.options[v]) || '\u00a0'));
+  const refresh = () => { const n = selectEl(f, true); wrap.replaceWith(n); if (typeof data[f.k] === 'string') n.querySelector('input').focus(); };
+  const pick = e => {
+    const x = e.target.value;
+    if (x === '') delete data[f.k];
+    else if (x === 'custom') data[f.k] = typeof data[f.k] === 'string' ? data[f.k] : '';
+    else data[f.k] = +x;
+    refresh();
+  };
+  const wrap = h('div', { class: 'field' },
+    h('label', { class: 'lbl', for: id }, f.label),
+    h('select', { class: 'hand in select', id, onchange: pick },
+      h('option', { value: '' }, '— choose —'),
+      f.options.map((o, i) => h('option', { value: String(i), selected: v === i }, o)),
+      f.noOther ? null : h('option', { value: 'custom', selected: custom }, 'Custom…')),
+    custom ? h('input', { class: 'hand in', type: 'text', maxlength: OTHER_MAX, value: v, placeholder: 'write your own', 'aria-label': `${f.label}: write your own`, oninput: e => { data[f.k] = e.target.value; } }) : null);
   return wrap;
 }
 
@@ -267,8 +291,7 @@ function identity(edit) {
       h('div', { class: 'id-side' },
         buildEl(edit),
         h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)))),
-    pickEl(FIELD.rk, edit),
-    pickEl(FIELD.rl, edit),
+    h('div', { class: 'id-row2' }, selectEl(FIELD.rk, edit), selectEl(FIELD.rl, edit)),
     edit ? textEl(FIELD.ph, edit, null, photoChanged) : null,
   ];
 }

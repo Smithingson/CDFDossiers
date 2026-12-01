@@ -150,6 +150,12 @@ textarea.in { resize: vertical; line-height: 27px; }
   .ooc .hand { width: 100%; }
 }
 
+/* Rank + role dropdowns */
+.id-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 4px; }
+.select { cursor: pointer; padding: 2px 4px; }
+.select option { font-family: var(--type); color: var(--ink); }
+@media (max-width: 480px) { .id-row2 { grid-template-columns: minmax(0, 1fr); } }
+
 /* Date of birth + build */
 .dob-row { display: flex; align-items: baseline; gap: 16px; }
 .dob-row .hand { flex: 0 1 220px; }
