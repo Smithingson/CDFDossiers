@@ -11,7 +11,7 @@ const STEPS = [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
     { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true, affects: 'rl' },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
-    { k: 'rk', label: 'Rank', type: 'select', options: ['[LR1] Volunteer', '[LR2] Pioneer', '[LR3] Veteran', '[SR] Functionary', '[MR] Inspector', '[HR] Superintendent', '[CR] Chief'], noOther: true },
+    { k: 'rk', label: 'Rank', type: 'select', help: "Put the rank your character will hold if this character sheet gets approved. For example, if you're applying to be a Pioneer, select [LR2] Pioneer.", options: ['[LR1] Volunteer', '[LR2] Pioneer', '[LR3] Veteran', '[SR] Functionary', '[MR] Inspector', '[HR] Superintendent', '[CR] Chief'], noOther: true },
     { k: 'rl', label: 'Role', type: 'select', options: ['Pathfinder', 'Courier', 'Trader', 'Quartermaster', 'Diplomat', 'Machinist', 'Automechanic', 'Drone Pilot', 'Architect', 'Sapper', 'Bulldozer', 'Medic', 'Surgeon', 'Chemhead'],
       wingOf: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2] },   // which Assigned Wing each role belongs to
     { k: 'dob', label: 'Date of Birth', type: 'date' },
@@ -193,6 +193,10 @@ function pickEl(f, edit) {
   return wrap;
 }
 
+// A small "?" that shows a note on hover, keyboard focus or tap.
+const helpTip = f => h('button', { type: 'button', class: 'help', 'aria-label': `About ${f.label}`, 'aria-describedby': `tip-${f.k}` },
+  '?', h('span', { class: 'tip', role: 'tooltip', id: `tip-${f.k}` }, f.help));
+
 // Dropdown: one choice (stored by position, like the pick lists), with "Custom..." for a write-in.
 function selectEl(f, edit) {
   const v = data[f.k];
@@ -208,7 +212,7 @@ function selectEl(f, edit) {
     refresh();
   };
   const wrap = h('div', { class: 'field' },
-    h('label', { class: 'lbl', for: id }, f.label),
+    h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: id }, f.label), f.help ? helpTip(f) : null),
     h('select', { class: 'hand in select', id, onchange: pick },
       h('option', { value: '' }, '— choose —'),
       f.options.map((o, i) => f.wingOf && typeof data.w === 'number' && f.wingOf[i] !== data.w ? null   // only the chosen wing's roles

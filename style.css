@@ -156,6 +156,12 @@ textarea.in { resize: vertical; line-height: 27px; }
 .select option { font-family: var(--type); color: var(--ink); }
 @media (max-width: 480px) { .id-row2 { grid-template-columns: minmax(0, 1fr); } }
 
+.lbl-row { display: flex; align-items: center; gap: 6px; }
+.lbl-row .lbl { margin-bottom: 3px; }
+.help { position: relative; width: 18px; height: 18px; padding: 0; margin-top: 6px; border: 1.5px solid var(--label); border-radius: 50%; background: none; color: var(--label); font: 700 11px var(--type); line-height: 1; cursor: help; }
+.help .tip { position: absolute; left: -6px; bottom: calc(100% + 8px); width: min(240px, 80vw); padding: 6px 9px; background: var(--ink); color: var(--card); font: 12px/1.45 var(--type); text-align: left; visibility: hidden; opacity: 0; transition: opacity .12s; z-index: 5; pointer-events: none; }
+.help:hover .tip, .help:focus .tip { visibility: visible; opacity: 1; }
+
 /* Date of birth + build */
 .dob-row { display: flex; align-items: baseline; gap: 16px; }
 .dob-row .hand { flex: 0 1 220px; }
