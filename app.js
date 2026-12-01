@@ -9,10 +9,11 @@
 const STEPS = [
   { n: 1, title: 'IDENTITY', ins: "Tell us who's playing and who your character is. Add a photo if you have one.", fields: [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
-    { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
+    { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true, affects: 'rl' },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
     { k: 'rk', label: 'Rank', type: 'select', options: ['[LR1] Volunteer', '[LR2] Pioneer', '[LR3] Veteran', '[SR] Functionary', '[MR] Inspector', '[HR] Superintendent', '[CR] Chief'], noOther: true },
-    { k: 'rl', label: 'Role', type: 'select', options: ['Pathfinder', 'Courier', 'Trader', 'Quartermaster', 'Diplomat', 'Machinist', 'Automechanic', 'Drone Pilot', 'Architect', 'Sapper', 'Bulldozer', 'Medic', 'Surgeon', 'Chemhead'] },
+    { k: 'rl', label: 'Role', type: 'select', options: ['Pathfinder', 'Courier', 'Trader', 'Quartermaster', 'Diplomat', 'Machinist', 'Automechanic', 'Drone Pilot', 'Architect', 'Sapper', 'Bulldozer', 'Medic', 'Surgeon', 'Chemhead'],
+      wingOf: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2] },   // which Assigned Wing each role belongs to
     { k: 'dob', label: 'Date of Birth', type: 'date' },
     { k: 'hd', label: 'Head', type: 'text', max: 8, ph: `1'3"` },
     { k: 'ht', label: 'Height', type: 'text', max: 8, ph: `5'10"` },
@@ -147,6 +148,11 @@ function pickEl(f, edit) {
     const n = pickEl(f, true);
     wrap.replaceWith(n);
     if (focusOther) n.querySelector('input')?.focus();
+    if (f.affects) {
+      const g = FIELD[f.affects];
+      if (typeof data[g.k] === 'number' && typeof data[f.k] === 'number' && g.wingOf[data[g.k]] !== data[f.k]) delete data[g.k];
+      document.getElementById(`f-${g.k}`)?.closest('.field').replaceWith(selectEl(g, true));
+    }
   };
   const toggle = v => {
     const isOther = v === '';
@@ -205,7 +211,8 @@ function selectEl(f, edit) {
     h('label', { class: 'lbl', for: id }, f.label),
     h('select', { class: 'hand in select', id, onchange: pick },
       h('option', { value: '' }, '— choose —'),
-      f.options.map((o, i) => h('option', { value: String(i), selected: v === i }, o)),
+      f.options.map((o, i) => f.wingOf && typeof data.w === 'number' && f.wingOf[i] !== data.w ? null   // only the chosen wing's roles
+        : h('option', { value: String(i), selected: v === i }, o)),
       f.noOther ? null : h('option', { value: 'custom', selected: custom }, 'Custom…')),
     custom ? h('input', { class: 'hand in', type: 'text', maxlength: OTHER_MAX, value: v, placeholder: 'write your own', 'aria-label': `${f.label}: write your own`, oninput: e => { data[f.k] = e.target.value; } }) : null);
   return wrap;
