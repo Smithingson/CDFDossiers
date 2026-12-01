@@ -11,6 +11,8 @@ const STEPS = [
     { k: 'n', label: 'Character Name', type: 'text', max: 60, req: true },
     { k: 'w', label: 'Assigned Wing', options: ['Field', 'Engineering', 'Research'], colors: ['#3a4535', '#2f4a7a', '#523357'], noOther: true, req: true },
     { k: 'p', label: 'Pronouns', type: 'text', max: 30 },
+    { k: 'rk', label: 'Rank', options: ['[LR1] Volunteer', '[LR2] Pioneer', '[LR3] Veteran', '[SR] Functionary', '[MR] Inspector', '[HR] Superintendent', '[CR] Chief'], noOther: true },
+    { k: 'rl', label: 'Role', options: ['Pathfinder', 'Courier', 'Trader', 'Quartermaster', 'Diplomat', 'Machinist', 'Automechanic', 'Drone Pilot', 'Architect', 'Sapper', 'Bulldozer', 'Medic', 'Surgeon', 'Chemhead'] },
     { k: 'dob', label: 'Date of Birth', type: 'date' },
     { k: 'hd', label: 'Head', type: 'text', max: 8, ph: `1'3"` },
     { k: 'ht', label: 'Height', type: 'text', max: 8, ph: `5'10"` },
@@ -265,6 +267,8 @@ function identity(edit) {
       h('div', { class: 'id-side' },
         buildEl(edit),
         h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)))),
+    pickEl(FIELD.rk, edit),
+    pickEl(FIELD.rl, edit),
     edit ? textEl(FIELD.ph, edit, null, photoChanged) : null,
   ];
 }
