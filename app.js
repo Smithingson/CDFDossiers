@@ -395,6 +395,7 @@ async function shorten(link, name) {
 }
 
 // Shared links go through the Cloudflare Worker so Discord shows the player and character in its preview.
+const ISGD_MAX = 5000;   // is.gd won't shorten links longer than this
 const SHARE_BASE = 'https://cdf-dossiers.smithingson.workers.dev/?d=';
 
 let freshLink = false;   // true right after the player presses Done; that's when we ask is.gd for a short link
@@ -409,7 +410,10 @@ function shareBox(code) {
   const copy = (txt, what) => navigator.clipboard.writeText(txt).then(
     () => { note.textContent = `${what} copied.`; },
     () => { note.textContent = "Couldn't copy. Copy it from the box above instead."; });
-  if (freshLink && link === full) {
+  if (freshLink && link === full && full.length > ISGD_MAX) {
+    freshLink = false;
+    note.textContent = 'This dossier is too long for a short link, so Copy Link gives the full link. It opens in a browser but is too long to post in Discord. Shortening the longest answers will fix this.';
+  } else if (freshLink && link === full) {
     freshLink = false;
     note.textContent = 'Making a short link…';
     shorten(full, data.n).then(
