@@ -56,7 +56,7 @@ const STEPS = [
   { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [7, 8, 9], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
-    { k: 'sc', label: 'Backstory', type: 'long', min: 400, max: 1500 },
+    { k: 'sc', label: 'Backstory', type: 'long', min: 400, soft: 5000 },   // soft: no hard limit, a note shows past it
   ] },
 ];
 const FIELDS = STEPS.flatMap(s => s.fields);
@@ -226,7 +226,8 @@ function textEl(f, edit, extraClass, onInput) {
   const v = typeof data[f.k] === 'string' ? data[f.k] : '';
   const id = `f-${f.k}`;
   const count = edit && f.min ? h('p', { class: 'count', role: 'status' }) : null;
-  const tally = () => { const n = (data[f.k] || '').trim().length; count.textContent = n >= f.min ? `${n} / ${f.max} characters ✓` : `${n} / ${f.min} characters minimum`; count.classList.toggle('short', n < f.min); };
+  const over = count && f.soft ? h('p', { class: 'count short', hidden: true }, `Past ${f.soft.toLocaleString()} characters, your link may be too long to shorten or post in Discord. It will still open in a browser.`) : null;
+  const tally = () => { const n = (data[f.k] || '').trim().length; const cap = f.soft || f.max; count.textContent = n >= f.min ? `${n} / ${cap} characters${n > cap ? '' : ' ✓'}` : `${n} / ${f.min} characters minimum`; count.classList.toggle('short', n < f.min || n > cap); if (over) over.hidden = n <= f.soft; };
   const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); if (count) tally(); };
   if (count) tally();
   let body;
@@ -234,7 +235,7 @@ function textEl(f, edit, extraClass, onInput) {
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
-  const answer = f.type === 'long' || f.box ? h('div', { class: 'answer-box' }, body, count) : [body, count];   // written answers sit in a dashed box
+  const answer = f.type === 'long' || f.box ? h('div', { class: 'answer-box' }, body, count, over) : [body, count, over];   // written answers sit in a dashed box
   return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), answer,
     edit && f.hint ? h('p', { class: 'hint' }, f.hint) : null);
 }
