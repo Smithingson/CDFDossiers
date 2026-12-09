@@ -50,7 +50,7 @@ const STEPS = [
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'Think about how your character would act in these situations. Write a few sentences for each of them.', fields: [
     { k: 's9', prompt: true, type: 'long', max: 500, label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
-    { k: 's10', prompt: true, type: 'long', max: 500, label: "You're outside the walls with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
+    { k: 's10', prompt: true, type: 'long', max: 500, label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
     { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
