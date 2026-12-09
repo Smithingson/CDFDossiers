@@ -49,9 +49,9 @@ const STEPS = [
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", 'wary of what other groups really want', "won't give power-hungry groups an inch"] },
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'Think about how your character would act in these situations. Write a few sentences for each of them.', fields: [
-    { k: 's9', prompt: true, type: 'long', max: 500, label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
-    { k: 's10', prompt: true, type: 'long', max: 500, label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
-    { k: 's11', prompt: true, type: 'long', max: 500, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
+    { k: 's9', prompt: true, type: 'long', label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
+    { k: 's10', prompt: true, type: 'long', label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
+    { k: 's11', prompt: true, type: 'long', label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [7, 8, 9], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
@@ -231,7 +231,11 @@ function textEl(f, edit, extraClass, onInput) {
   const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); if (count) tally(); };
   if (count) tally();
   let body;
-  if (edit && f.type === 'long') body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: f.min ? 7 : 4, oninput: set }, v);
+  if (edit && f.type === 'long') {   // grows with its text so the page scrolls, not the box
+    const grow = () => { body.style.height = 'auto'; body.style.height = body.scrollHeight + body.offsetHeight - body.clientHeight + 'px'; };
+    body = h('textarea', { class: 'hand in lined', id, maxlength: f.max, rows: f.min ? 7 : 4, oninput: e => { set(e); grow(); } }, v);
+    requestAnimationFrame(grow);
+  }
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
@@ -449,7 +453,6 @@ function markEmpty() {
   }
 }
 async function submit() {
-  const missing = FIELDS.filter(f => f.req && (f.options ? typeof data[f.k] !== 'number' : !(data[f.k] || '').trim())).map(f => f.label);
   const err = $('#err');
   const short = FIELDS.find(f => f.min && (data[f.k] || '').trim().length < f.min);
   if (short) {
@@ -459,10 +462,14 @@ async function submit() {
     markEmpty();
     return;
   }
-  if (missing.length && warned !== missing.join('|')) {   // warn once; a second press makes the link anyway
-    warned = missing.join('|');
-    const many = missing.length > 1;
-    err.textContent = `Heads up: ${missing.join(', ')} ${many ? 'are' : 'is'} empty. Fill ${many ? 'them' : 'it'} in, or press the button again to make your link anyway.`;
+  const empty = FIELDS.filter(f => !isFilled(f));   // the backstory minimum was checked above
+  if (empty.length && warned !== empty.map(f => f.k).join('|')) {   // warn once; a second press makes the link anyway
+    warned = empty.map(f => f.k).join('|');
+    const starred = empty.filter(f => f.req).map(f => f.label), rest = empty.length - starred.length;
+    const others = `${rest} ${starred.length ? 'other ' : ''}field${rest > 1 ? 's' : ''}`;
+    const named = starred.length ? starred.join(', ') + (rest ? ` and ${others}` : '') : others;
+    const many = empty.length > 1;
+    err.textContent = `Heads up: ${named} ${many ? 'are' : 'is'} empty (highlighted in red). Fill ${many ? 'them' : 'it'} in, or press the button again to make your link anyway.`;
     $('.submit').textContent = 'MAKE MY LINK ANYWAY';
     markEmpty();
     return;
