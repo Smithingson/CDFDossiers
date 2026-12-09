@@ -60,6 +60,9 @@ body { font-family: var(--type); color: var(--ink); }
 .opt { font: inherit; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .opt:hover:not(.pk)::before { opacity: .18; }
 .opt.pk { color: #fff; }
+/* empty field flagged after pressing Done: brush behind the label, sized to the text */
+.lbl.miss { display: table; margin: 10px 0 4px -8px; color: #fff; }
+.lbl.prompt.miss { margin: 12px 0 8px -8px; }
 /* faint | between options */
 .opts > * { position: relative; padding: 1px 8px; }
 .opts > :not(:last-child)::after { content: '|'; position: absolute; right: -6px; top: 50%; transform: translate(50%, -50%); color: rgba(30, 29, 25, .3); font-weight: 400; pointer-events: none; }

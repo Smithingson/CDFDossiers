@@ -426,6 +426,28 @@ function shareBox(code) {
 }
 
 let warned = null;   // the missing-field list the player was last warned about
+/* when Done is stopped, empty fields get a red brush on their label; it clears once that field is filled */
+function isFilled(f) {
+  const v = data[f.k];
+  if (f.min) return (v || '').trim().length >= f.min;
+  if (Array.isArray(v)) return v.length > 0;
+  return typeof v === 'number' || (typeof v === 'string' && v.trim() !== '');
+}
+function markEmpty() {
+  for (const f of FIELDS) {
+    const lbl = document.getElementById(`l-${f.k}`) || document.querySelector(`label[for="f-${f.k}"]`);
+    if (!lbl || lbl.classList.contains('miss') || isFilled(f)) continue;
+    lbl.classList.add('pk', 'miss');
+    const box = lbl.closest('.field') || lbl.parentElement;
+    const events = ['input', 'change', 'click'];
+    const clear = () => setTimeout(() => {   // after the field's own handler has updated data
+      if (!isFilled(f)) return;
+      lbl.classList.remove('pk', 'miss');
+      events.forEach(t => box.removeEventListener(t, clear));
+    });
+    events.forEach(t => box.addEventListener(t, clear));
+  }
+}
 async function submit() {
   const missing = FIELDS.filter(f => f.req && (f.options ? typeof data[f.k] !== 'number' : !(data[f.k] || '').trim())).map(f => f.label);
   const err = $('#err');
@@ -434,6 +456,7 @@ async function submit() {
     const n = (data[short.k] || '').trim().length;
     err.textContent = `Your ${short.label.toLowerCase()} needs at least a paragraph (${short.min} characters). You have ${n}.`;
     $(`#f-${short.k}`).focus();
+    markEmpty();
     return;
   }
   if (missing.length && warned !== missing.join('|')) {   // warn once; a second press makes the link anyway
@@ -441,6 +464,7 @@ async function submit() {
     const many = missing.length > 1;
     err.textContent = `Heads up: ${missing.join(', ')} ${many ? 'are' : 'is'} empty. Fill ${many ? 'them' : 'it'} in, or press the button again to make your link anyway.`;
     $('.submit').textContent = 'MAKE MY LINK ANYWAY';
+    markEmpty();
     return;
   }
   try {
