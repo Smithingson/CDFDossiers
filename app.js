@@ -476,6 +476,7 @@ async function submit() {
   }
   try {
     freshLink = true;
+    clearTimeout(saveTimer);
     location.hash = 'd=' + await encode(data);
     window.scrollTo(0, 0);
   } catch {
@@ -512,5 +513,16 @@ async function route() {
     render(true, null, 'That link or code is damaged or incomplete. Check you copied all of it.');
   }
 }
+/* while editing, keep the work in the address bar (#e=…) so a refresh doesn't lose it */
+let saveTimer;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const editing = () => !location.hash.startsWith('#d=') && $('.submit');
+    if (!editing() || !Object.keys(clean(data)).length) return;
+    try { const c = await encode(data); if (editing()) history.replaceState(null, '', '#e=' + c); } catch {}
+  }, 400);
+}
+['input', 'change', 'click'].forEach(t => $('#app').addEventListener(t, saveDraft));
 window.addEventListener('hashchange', route);
 route();
