@@ -443,14 +443,18 @@ function isFilled(f) {
 }
 function markEmpty() {
   for (const f of FIELDS) {
+    if (f.k === 'ph') continue;   // the photo is optional and never flagged
     const lbl = document.getElementById(`l-${f.k}`) || document.querySelector(`label[for="f-${f.k}"]`);
     if (!lbl || lbl.classList.contains('miss') || isFilled(f)) continue;
     lbl.classList.add('pk', 'miss');
     const box = lbl.closest('.field') || lbl.parentElement;
+    const ans = box.querySelector('.answer-box, .opts, select, input, textarea');   // the box the answer goes in
+    ans?.classList.add('miss-box');
     const events = ['input', 'change', 'click'];
     const clear = () => setTimeout(() => {   // after the field's own handler has updated data
       if (!isFilled(f)) return;
       lbl.classList.remove('pk', 'miss');
+      ans?.classList.remove('miss-box');
       events.forEach(t => box.removeEventListener(t, clear));
     });
     events.forEach(t => box.addEventListener(t, clear));
@@ -466,7 +470,7 @@ async function submit() {
     markEmpty();
     return;
   }
-  const empty = FIELDS.filter(f => !isFilled(f));   // the backstory minimum was checked above
+  const empty = FIELDS.filter(f => f.k !== 'ph' && !isFilled(f));   // photo is optional; the backstory minimum was checked above
   if (empty.length && warned !== empty.map(f => f.k).join('|')) {   // warn once; a second press makes the link anyway
     warned = empty.map(f => f.k).join('|');
     const starred = empty.filter(f => f.req).map(f => f.label), rest = empty.length - starred.length;
