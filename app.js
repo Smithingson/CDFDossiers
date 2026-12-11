@@ -450,6 +450,7 @@ function shareBox(code) {
 
 let warned = null;   // the missing-field list the player was last warned about
 /* when Done is stopped, empty fields get a red brush on their label; it clears once that field is filled */
+const NO_WARN = ['ph', 'an', 'pn'];   // photo link and both Additional Notes are optional: never flagged or warned about
 function isFilled(f) {
   const v = data[f.k];
   if (f.min) return (v || '').trim().length >= f.min;
@@ -458,7 +459,7 @@ function isFilled(f) {
 }
 function markEmpty() {
   for (const f of FIELDS) {
-    if (f.k === 'ph') continue;   // the photo is optional and never flagged
+    if (NO_WARN.includes(f.k)) continue;
     const lbl = document.getElementById(`l-${f.k}`) || document.querySelector(`label[for="f-${f.k}"]`);
     if (!lbl || lbl.classList.contains('miss') || isFilled(f)) continue;
     lbl.classList.add('pk', 'miss');
@@ -485,7 +486,7 @@ async function submit() {
     markEmpty();
     return;
   }
-  const empty = FIELDS.filter(f => f.k !== 'ph' && !isFilled(f));   // photo is optional; the backstory minimum was checked above
+  const empty = FIELDS.filter(f => !NO_WARN.includes(f.k) && !isFilled(f));   // the backstory minimum was checked above
   if (empty.length && warned !== empty.map(f => f.k).join('|')) {   // warn once; a second press makes the link anyway
     warned = empty.map(f => f.k).join('|');
     const starred = empty.filter(f => f.req).map(f => f.label), rest = empty.length - starred.length;
