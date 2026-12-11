@@ -184,3 +184,14 @@ textarea.in { resize: vertical; line-height: 27px; }
 .photo-col { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
 .photo-in { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 @media (max-width: 480px) { .photo-col { width: 128px; } }
+
+/* Spanish subtitles under English labels and headings */
+.es { display: block; font-family: 'Special Elite', monospace; font-size: .78em; font-weight: normal; letter-spacing: .02em; text-transform: none; color: #6b6455; margin-top: 1px; }
+.tab .es { display: inline; color: #b9b29e; font-family: inherit; font-size: .62em; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 0 10px; }
+.head-es { font-size: 14px; letter-spacing: .14em; margin: -2px 0 4px; }
+.ooc-title .es, .small-caps .es { font-size: .9em; }
+.arr > span, .snake .wide > span { white-space: nowrap; top: 2px; }
+.arr span.es, .snake span.es { position: static; font-size: .85em; white-space: nowrap; margin-top: 2px; }
+.snake .es { display: inline; margin: 0 0 0 8px; }
+.snake .es::before { content: '· '; }
+.lbl.miss .es { color: #e9dfc8; }

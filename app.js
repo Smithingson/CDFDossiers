@@ -183,7 +183,7 @@ function pickEl(f, edit) {
       ? h('button', { type: 'button', class: `opt v${f.options.length % 3}${otherOn ? ' pk' : ''}`, 'aria-pressed': String(otherOn), onclick: () => { toggle(''); refresh(!otherOn); } }, txt)
       : h('span', { class: otherOn ? `pk v${f.options.length % 3}` : null }, txt));
   }
-  wrap.append(h('div', { class: f.prompt ? 'lbl prompt' : 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : '')), opts);
+  wrap.append(h('div', { class: f.prompt ? 'lbl prompt' : 'lbl', id: `l-${f.k}` }, f.label + (edit && f.req ? ' *' : ''), es(ES[f.k])), opts);
   if (edit && f.hint && (!f.hintWhen || chosen.some(x => f.hintWhen.includes(x)))) wrap.append(h('p', { class: 'hint' }, f.hint));
   if (otherOn) {
     wrap.append(edit
@@ -202,7 +202,7 @@ function selectEl(f, edit) {
   const v = data[f.k];
   const id = `f-${f.k}`;
   const custom = typeof v === 'string';
-  if (!edit) return h('div', { class: 'field' }, h('div', { class: 'lbl' }, f.label), h('div', { class: 'hand' }, (custom ? v : f.options[v]) || '\u00a0'));
+  if (!edit) return h('div', { class: 'field' }, h('div', { class: 'lbl' }, f.label, es(ES[f.k])), h('div', { class: 'hand' }, (custom ? v : f.options[v]) || '\u00a0'));
   const refresh = () => { const n = selectEl(f, true); wrap.replaceWith(n); if (typeof data[f.k] === 'string') n.querySelector('input').focus(); };
   const pick = e => {
     const x = e.target.value;
@@ -212,7 +212,7 @@ function selectEl(f, edit) {
     refresh();
   };
   const wrap = h('div', { class: 'field' },
-    h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: id }, f.label), f.help ? helpTip(f) : null),
+    h('div', { class: 'lbl-row' }, h('label', { class: 'lbl', for: id }, f.label, es(ES[f.k])), f.help ? helpTip(f) : null),
     h('select', { class: 'hand in select', id, onchange: pick },
       h('option', { value: '' }, '— choose —'),
       f.options.map((o, i) => f.wingOf && typeof data.w === 'number' && f.wingOf[i] !== data.w ? null   // only the chosen wing's roles
@@ -240,7 +240,7 @@ function textEl(f, edit, extraClass, onInput) {
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
   const answer = f.type === 'long' || f.box ? h('div', { class: 'answer-box' }, body, count, over) : [body, count, over];   // written answers sit in a dashed box
-  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : '')) : h('div', { class: lbl }, f.label), answer,
+  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : ''), es(ES[f.k])) : h('div', { class: lbl }, f.label, es(ES[f.k])), answer,
     edit && f.hint ? h('p', { class: 'hint' }, f.hint) : null);
 }
 
@@ -285,13 +285,13 @@ function dobEl(edit) {
     ? h('input', { class: 'hand in', id: 'f-dob', type: 'date', value: data.dob || '', max: isoDate(gameDate()), oninput: e => { data.dob = e.target.value; showAge(); } })
     : h('div', { class: 'hand' }, d ? usDate(d) : '\u00a0');
   return h('div', { class: 'field' },
-    edit ? h('label', { class: 'lbl', for: 'f-dob' }, 'Date of Birth') : h('div', { class: 'lbl' }, 'Date of Birth'),
+    edit ? h('label', { class: 'lbl', for: 'f-dob' }, 'Date of Birth', es(ES.dob)) : h('div', { class: 'lbl' }, 'Date of Birth', es(ES.dob)),
     h('div', { class: 'dob-row' }, body, age),
     edit ? h('p', { class: 'game-date' }, `In-game date: ${usDate(gameDate())}`) : null);
 }
 const BUILD = ['hd', 'ht', 'wd', 'dp'];
 const buildEl = edit => h('div', { class: 'build' },
-  h('div', { class: 'ooc-title' }, edit ? 'BUILD (copy from the character creator)' : 'BUILD'),
+  h('div', { class: 'ooc-title' }, edit ? 'BUILD (copy from the character creator)' : 'BUILD', es('COMPLEXIÓN')),
   h('div', { class: 'build-grid' }, BUILD.map(k => textEl(FIELD[k], edit))));
 
 function identity(edit) {
@@ -306,25 +306,39 @@ function identity(edit) {
       h('div', { class: 'id-main' }, textEl(FIELD.n, edit, 'big'), pickEl(FIELD.w, edit), textEl(FIELD.p, edit), dobEl(edit)),
       h('div', { class: 'id-side' },
         buildEl(edit),
-        h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER'), textEl(FIELD.u, edit), textEl(FIELD.d, edit)))),
+        h('div', { class: 'ooc' }, h('div', { class: 'ooc-title' }, 'OUT OF CHARACTER', es('FUERA DE PERSONAJE')), textEl(FIELD.u, edit), textEl(FIELD.d, edit)))),
     h('div', { class: 'id-row2' }, selectEl(FIELD.rk, edit), selectEl(FIELD.rl, edit)),
     edit ? textEl(FIELD.ph, edit, null, photoChanged) : null,
   ];
 }
 
+/* Spanish subtitles shown in small grey type under the English labels and headings */
+const ES = {
+  n: 'Nombre del personaje', w: 'Ala asignada', p: 'Pronombres', rk: 'Rango', rl: 'Función', dob: 'Fecha de nacimiento',
+  hd: 'Cabeza', ht: 'Altura', wd: 'Ancho', dp: 'Profundidad', ph: 'Enlace de foto (opcional)', u: 'Usuario del jugador', d: 'Usuario de Discord',
+  lk: 'Aspecto', dm: 'Actitud', mk: 'Señas particulares', vc: 'Voz', an: 'Notas adicionales',
+  bt: 'Mejor rasgo', wt: 'Peor rasgo', hb: 'Hábito o manía', fr: 'Lo que más le asusta', pn: 'Notas adicionales',
+  wj: 'Por qué se unió al CDF', dr: 'Lo que le motiva', wm: 'Gran sueño', ln: 'Un límite que no cruzará',
+  ly: 'Cómo ve al CDF', ws: 'Cómo ve el yermo', of: 'Cómo ve a otras facciones',
+  bf: 'Antes del CDF, era', ls: 'A quién dejó atrás o perdió', sc: 'Historia',
+};
+const ES_STEPS = ['IDENTIDAD', 'APARIENCIA', 'PERSONALIDAD', 'MOTIVOS', 'PERSPECTIVA', 'SITUACIONES', 'ANTECEDENTES'];
+const es = t => t ? h('span', { class: 'es' }, t) : null;
+const esStep = label => { const m = /STEP (\d)/.exec(label); return m ? es(`${label.startsWith('NEXT') ? 'SIGUIENTE: ' : ''}PASO ${m[1]}`) : null; };
+
 /* ---------- page pieces ---------- */
 function stepEl(n, edit) {
   const s = STEPS[n - 1];
   const sec = h('section', { class: 'sec', 'aria-labelledby': `s${n}` },
-    h('h2', { class: 'tab', id: `s${n}` }, `STEP ${n} — ${s.title}`),
+    h('h2', { class: 'tab', id: `s${n}` }, `STEP ${n} — ${s.title}`, es(ES_STEPS[n - 1])),
     edit ? h('p', { class: 'ins' }, '▸ ' + s.ins) : null);
   const kids = n === 1 ? identity(edit) : s.fields.map(f => fieldEl(f, edit));
   sec.append(...kids.filter(Boolean));
   return sec;
 }
-const arrow = (label, pos) => h('div', { class: `arr ${pos || ''}`, 'aria-hidden': 'true' }, label ? h('span', {}, label) : null);
+const arrow = (label, pos) => h('div', { class: `arr ${pos || ''}`, 'aria-hidden': 'true' }, label ? h('span', {}, label, esStep(label)) : null);
 const snake = label => h('div', { class: 'snake', 'aria-hidden': 'true' },
-  h('div', { class: 'wide' }, h('i', { class: 's1' }), h('i', { class: 's2' }), h('i', { class: 's3' }), h('i', { class: 's4' }), h('span', {}, label)),
+  h('div', { class: 'wide' }, h('i', { class: 's1' }), h('i', { class: 's2' }), h('i', { class: 's3' }), h('i', { class: 's4' }), h('span', {}, label, esStep(label))),
   arrow(label, 'narrow'));
 
 function header(edit) {
@@ -333,11 +347,12 @@ function header(edit) {
     h('div', { class: 'brand' },
       h('img', { class: 'logo', src: 'logo.png', alt: 'Civil Defense Front emblem' }),
       h('div', {},
-        h('div', { class: 'small-caps' }, 'FORM CDF-1 · CONFIDENTIAL'),
+        h('div', { class: 'small-caps' }, 'FORM CDF-1 · CONFIDENTIAL', es('FORMULARIO CDF-1 · CONFIDENCIAL')),
         h('h1', {}, 'CIVIL DEFENSE FRONT'),
+        h('div', { class: 'es head-es' }, 'FRENTE DE DEFENSA CIVIL · EXPEDIENTE PERSONAL'),
         h('div', { class: 'sub' }, 'PERSONNEL DOSSIER', h('span', { class: 'pk v2 place' }, 'COALTOWN - WENDOVER, UTAH')))),
     h('div', { class: 'head-right' },
-      h('div', { class: 'small-caps' }, 'FILE NO. ', h('span', { class: 'fileno' }, edit ? 'PENDING' : fileNo())),
+      h('div', { class: 'small-caps' }, 'FILE NO. ', h('span', { class: 'fileno' }, edit ? 'PENDING' : fileNo()), es('EXPEDIENTE N.º')),
       !edit && wing ? h('div', { class: 'stamp', style: `--stamp: ${FIELD.w.colors[data.w]}` }, `${wing} Wing`.toUpperCase()) : null));
 }
 
@@ -351,7 +366,7 @@ function recruitBox(err) {
     h('p', {}, 'Follow the arrows from ', h('b', {}, 'Step 1'), ' to ', h('b', {}, 'Step 7'), '. In each list, ',
       h('span', { class: 'pk v1' }, 'pick any that fit'), ' or choose ', h('b', {}, 'custom'), ' and ', h('span', { class: 'hand' }, 'write your own'),
       '. When you finish, you get a link to share your dossier.'),
-    h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit'),
+    h('label', { class: 'lbl', for: 'code-in' }, 'Have a code? Load it to edit', es('¿Tienes un código? Cárgalo para editar')),
     h('div', { class: 'load-row' }, inp, h('button', { type: 'button', class: 'btn', onclick: load }, 'LOAD')),
     note);
 }
