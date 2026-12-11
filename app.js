@@ -264,10 +264,10 @@ function photoEl() {
   return col;
 }
 
-// The game is set in 2067; the in-game date is today's month and day in that year.
-const GAME_YEAR = 2067;
+// The in-game year runs 38 years ahead (2026 → 2064, 2027 → 2065); the month and day are today's.
+const GAME_YEAR_OFFSET = 38;
 const pad = n => String(n).padStart(2, '0');
-const gameDate = () => { const t = new Date(); return new Date(GAME_YEAR, t.getMonth(), t.getDate()); };
+const gameDate = () => { const t = new Date(); return new Date(t.getFullYear() + GAME_YEAR_OFFSET, t.getMonth(), t.getDate()); };
 const usDate = d => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
 const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function parseDob(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
