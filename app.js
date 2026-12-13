@@ -49,14 +49,14 @@ const STEPS = [
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", 'wary of what other groups really want', "won't give power-hungry groups an inch"] },
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'Think about how your character would act in these situations. Write a few sentences for each of them.', fields: [
-    { k: 's9', prompt: true, type: 'long', max: 1000, label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
-    { k: 's10', prompt: true, type: 'long', max: 1000, label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
-    { k: 's11', prompt: true, type: 'long', max: 1000, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
+    { k: 's9', prompt: true, type: 'long', label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
+    { k: 's10', prompt: true, type: 'long', label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
+    { k: 's11', prompt: true, type: 'long', label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [7, 8, 9], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
-    { k: 'sc', label: 'Backstory', type: 'long', min: 400, soft: 5000, max: 10000 },   // a note shows past soft; max is the hard stop
+    { k: 'sc', label: 'Backstory', type: 'long', min: 400, soft: 5000 },   // soft: no hard limit, a note shows past it
     { k: 'bl', label: 'Full Backstory Link (optional)', type: 'url', max: 300, ph: 'https://docs.google.com/document/…',
       hint: 'Wrote more than fits? Put your full backstory in a Google Doc set to "Anyone with the link can view" and paste the link here. With a link, the Backstory box above can be short.',
       check: v => v.trim() && !docUrl(v) ? 'This has to be a Google Docs link (https://docs.google.com/…).' : '',
@@ -232,7 +232,7 @@ function selectEl(f, edit) {
 function textEl(f, edit, extraClass, onInput = f.onInput) {
   const v = typeof data[f.k] === 'string' ? data[f.k] : '';
   const id = `f-${f.k}`;
-  const count = edit && (f.min || f.prompt) ? h('p', { class: 'count', role: 'status' }) : null;
+  const count = edit && f.min ? h('p', { class: 'count', role: 'status' }) : null;
   const over = count && f.soft ? h('p', { class: 'count short', hidden: true }, `Past ${f.soft.toLocaleString()} characters, your link may be too long to shorten or post in Discord. It will still open in a browser.`) : null;
   const tally = () => {
     const n = (data[f.k] || '').trim().length, min = minOf(f), cap = f.soft || f.max;
