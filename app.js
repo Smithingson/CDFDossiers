@@ -49,14 +49,18 @@ const STEPS = [
     { k: 'of', label: 'How They See Other Factions', options: ['potential allies', 'trade partners, nothing more', 'rivals to keep an eye on', 'threats to be dealt with', 'no different from us', "doesn't trust any of them", 'wary of what other groups really want', "won't give power-hungry groups an inch"] },
   ] },
   { n: 6, title: 'SITUATIONALS', ins: 'Think about how your character would act in these situations. Write a few sentences for each of them.', fields: [
-    { k: 's9', prompt: true, type: 'long', label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
-    { k: 's10', prompt: true, type: 'long', label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
-    { k: 's11', prompt: true, type: 'long', label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
+    { k: 's9', prompt: true, type: 'long', max: 1000, label: "Your closest friend in the CDF admits they've been taking extra rations from the stores to feed a sick neighbour. No one else knows. Then an Inspector starts asking questions. What do you do?" },
+    { k: 's10', prompt: true, type: 'long', max: 1000, label: "You're outside Coaltown with two others when a sandstorm hits and one of them is badly hurt. Shelter is an hour's walk, carrying them doubles that, and you're low on water. What do you do?" },
+    { k: 's11', prompt: true, type: 'long', max: 1000, label: "It's your day off. A stranger at the bar starts loudly mocking the CDF and the people who volunteer for it. Nobody else says anything. How do you react?" },
   ] },
   { n: 7, title: 'BACKGROUND', ins: 'Think about where your character came from and what shaped them. Pick any that fit, then write their backstory: at least a paragraph.', fields: [
     { k: 'bf', label: 'Before the CDF, They Were a', options: ['scavenger', 'farmer', 'guard', 'medic', 'mechanic', 'raider', 'Coaltowner', 'USCPF soldier', 'Ranger guildsman', 'Wrens follower'], hintWhen: [7, 8, 9], hint: "Playing someone who used to belong to another faction? You may need permission from that faction's staff first." },
     { k: 'ls', label: 'Who They Left Behind or Lost', options: ['family', 'a partner', 'a mentor', 'a whole settlement', "no one, and that's the problem"] },
-    { k: 'sc', label: 'Backstory', type: 'long', min: 400, soft: 5000 },   // soft: no hard limit, a note shows past it
+    { k: 'sc', label: 'Backstory', type: 'long', min: 400, soft: 5000, max: 10000 },   // a note shows past soft; max is the hard stop
+    { k: 'bl', label: 'Full Backstory Link (optional)', type: 'url', max: 300, ph: 'https://docs.google.com/document/…',
+      hint: 'Wrote more than fits? Put your full backstory in a Google Doc set to "Anyone with the link can view" and paste the link here. With a link, the Backstory box above can be short.',
+      check: v => v.trim() && !docUrl(v) ? 'This has to be a Google Docs link (https://docs.google.com/…).' : '',
+      onInput: () => $('#f-sc')?.dispatchEvent(new Event('input')) },   // re-check the backstory minimum
   ] },
 ];
 const FIELDS = STEPS.flatMap(s => s.fields);
@@ -79,6 +83,9 @@ function h(tag, props, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
   return e;
 }
+// a full-backstory link lifts the backstory's 400-character minimum
+const minOf = f => f.k === 'sc' && docUrl(data.bl) ? 0 : (f.min || 0);
+const docUrl = s => { const u = safeUrl(s); return u && new URL(u).hostname === 'docs.google.com' ? u : null; };   // Google Docs links only
 function safeUrl(s) {
   try { const u = new URL(String(s || '').trim()); return u.protocol === 'https:' ? u.href : null; }
   catch { return null; }
@@ -222,13 +229,18 @@ function selectEl(f, edit) {
   return wrap;
 }
 
-function textEl(f, edit, extraClass, onInput) {
+function textEl(f, edit, extraClass, onInput = f.onInput) {
   const v = typeof data[f.k] === 'string' ? data[f.k] : '';
   const id = `f-${f.k}`;
-  const count = edit && f.min ? h('p', { class: 'count', role: 'status' }) : null;
+  const count = edit && (f.min || f.prompt) ? h('p', { class: 'count', role: 'status' }) : null;
   const over = count && f.soft ? h('p', { class: 'count short', hidden: true }, `Past ${f.soft.toLocaleString()} characters, your link may be too long to shorten or post in Discord. It will still open in a browser.`) : null;
-  const tally = () => { const n = (data[f.k] || '').trim().length; const cap = f.soft || f.max; count.textContent = n >= f.min ? `${n} / ${cap} characters${n > cap ? '' : ' ✓'}` : `${n} / ${f.min} characters minimum`; count.classList.toggle('short', n < f.min || n > cap); if (over) over.hidden = n <= f.soft; };
-  const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); if (count) tally(); };
+  const tally = () => {
+    const n = (data[f.k] || '').trim().length, min = minOf(f), cap = f.soft || f.max;
+    count.textContent = n < min ? `${n} / ${min} characters minimum` : `${n} / ${cap} characters${f.min && n <= cap ? ' ✓' : ''}`;
+    count.classList.toggle('short', n < min || n > cap); if (over) over.hidden = n <= f.soft;
+  };
+  const bad = edit && f.check ? h('p', { class: 'count short bad', role: 'status', hidden: !f.check(v) }, f.check(v)) : null;
+  const set = e => { data[f.k] = e.target.value; if (onInput) onInput(); if (count) tally(); if (bad) { bad.textContent = f.check(e.target.value); bad.hidden = !bad.textContent; } };
   if (count) tally();
   let body;
   if (edit && f.type === 'long') {   // grows with its text so the page scrolls, not the box
@@ -237,15 +249,17 @@ function textEl(f, edit, extraClass, onInput) {
     requestAnimationFrame(grow);
   }
   else if (edit) body = h('input', { class: `hand in ${extraClass || ''}`, id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max, value: v, placeholder: f.ph || (f.type === 'url' ? 'https://i.imgur.com/…' : null), required: f.req, oninput: set });
+  else if (f.k === 'bl' && docUrl(v)) body = h('a', { class: 'hand doc-link', href: docUrl(v), target: '_blank', rel: 'noopener noreferrer' }, 'Read the full backstory ↗');
   else body = h('div', { class: `hand ${f.type === 'long' ? 'lined' : ''} ${extraClass || ''}` }, v || ' ');
   const lbl = f.prompt ? 'lbl prompt' : 'lbl';
-  const answer = f.type === 'long' || f.box ? h('div', { class: 'answer-box' }, body, count, over) : [body, count, over];   // written answers sit in a dashed box
-  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : ''), es(ES[f.k])) : h('div', { class: lbl }, f.label, es(ES[f.k])), answer,
+  const answer = f.type === 'long' || f.box ? h('div', { class: 'answer-box' }, body, count, over) : [body, count, over, bad];   // written answers sit in a dashed box
+  return h('div', { class: 'field' }, edit ? h('label', { class: lbl, for: id }, f.label + (f.req || f.min ? ' *' : ''), es(ES[f.k])) : h('div', { class: lbl }, f.label.replace(' (optional)', ''), es((ES[f.k] || '').replace(' (opcional)', ''))), answer,
     edit && f.hint ? h('p', { class: 'hint' }, f.hint) : null);
 }
 
 function fieldEl(f, edit) {
   if (f.options) return pickEl(f, edit);
+  if (!edit && f.k === 'bl' && !docUrl(data.bl)) return null;   // no link: leave it off the finished dossier
   return textEl(f, edit);
 }
 
@@ -320,7 +334,7 @@ const ES = {
   bt: 'Mejor rasgo', wt: 'Peor rasgo', hb: 'Hábito o manía', fr: 'Lo que más le asusta', pn: 'Notas adicionales',
   wj: 'Por qué se unió al CDF', dr: 'Lo que le motiva', wm: 'Gran sueño', ln: 'Un límite que no cruzará',
   ly: 'Cómo ve al CDF', ws: 'Cómo ve el yermo', of: 'Cómo ve a otras facciones',
-  bf: 'Antes del CDF, era', ls: 'A quién dejó atrás o perdió', sc: 'Historia',
+  bf: 'Antes del CDF, era', ls: 'A quién dejó atrás o perdió', sc: 'Historia', bl: 'Enlace a la historia completa (opcional)',
 };
 const ES_STEPS = ['IDENTIDAD', 'APARIENCIA', 'PERSONALIDAD', 'MOTIVOS', 'PERSPECTIVA', 'SITUACIONES', 'ANTECEDENTES'];
 const es = t => t ? h('span', { class: 'es' }, t) : null;
@@ -450,10 +464,10 @@ function shareBox(code) {
 
 let warned = null;   // the missing-field list the player was last warned about
 /* when Done is stopped, empty fields get a red brush on their label; it clears once that field is filled */
-const NO_WARN = ['ph', 'an', 'pn'];   // photo link and both Additional Notes are optional: never flagged or warned about
+const NO_WARN = ['ph', 'an', 'pn', 'bl'];   // photo link, both Additional Notes and the backstory link are optional: never flagged or warned about
 function isFilled(f) {
   const v = data[f.k];
-  if (f.min) return (v || '').trim().length >= f.min;
+  if (f.min) return (v || '').trim().length >= minOf(f);
   if (Array.isArray(v)) return v.length > 0;
   return typeof v === 'number' || (typeof v === 'string' && v.trim() !== '');
 }
@@ -478,10 +492,10 @@ function markEmpty() {
 }
 async function submit() {
   const err = $('#err');
-  const short = FIELDS.find(f => f.min && (data[f.k] || '').trim().length < f.min);
+  const short = FIELDS.find(f => f.min && (data[f.k] || '').trim().length < minOf(f));
   if (short) {
     const n = (data[short.k] || '').trim().length;
-    err.textContent = `Your ${short.label.toLowerCase()} needs at least a paragraph (${short.min} characters). You have ${n}.`;
+    err.textContent = `Your ${short.label.toLowerCase()} needs at least a paragraph (${short.min} characters). You have ${n}.` + (short.k === 'sc' && (data.bl || '').trim() ? ' Your full backstory link only counts if it’s a Google Docs link.' : '');
     $(`#f-${short.k}`).focus();
     markEmpty();
     return;

@@ -195,3 +195,5 @@ textarea.in { resize: vertical; line-height: 27px; }
 .snake .es { display: inline; margin: 0 0 0 8px; }
 .snake .es::before { content: '· '; }
 .lbl.miss .es { color: #e9dfc8; }
+.doc-link { display: inline-block; margin-top: 4px; font-size: 20px; color: #2b3f86; }
+.count.bad { text-align: left; }
